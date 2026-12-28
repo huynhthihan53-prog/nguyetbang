@@ -1,120 +1,44 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nguyệt Bảng | Tử Nguyệt Ký</title>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nguyệt Viện | Quản lý thành viên</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
-:root{--bg:#090713;--panel:#151025;--panel2:#1d1632;--gold:#e7c879;--violet:#a98aff;--muted:#b9aecb;--line:#493764}
-*{box-sizing:border-box}body{margin:0;color:#f6efff;background:radial-gradient(ellipse at 50% -15%,#39265f 0,transparent 45%),radial-gradient(circle at 90% 65%,#24133d 0,transparent 35%),var(--bg);font-family:'Be Vietnam Pro',sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:53px 53px;mask-image:linear-gradient(#000,transparent)}
-header{text-align:center;padding:38px 16px 24px}.moon{font-size:34px;color:var(--gold);filter:drop-shadow(0 0 14px #d8b86b)}h1{font:700 clamp(30px,6vw,52px) Cinzel,serif;letter-spacing:3px;margin:10px 0;color:#f2dca2;text-shadow:0 0 25px #a783e8}.sub{color:var(--muted);letter-spacing:3px;font-size:11px;text-transform:uppercase}
-nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:0 12px 24px}button,.tab{border:1px solid var(--line);background:#1b1430;color:#e9dcff;border-radius:999px;padding:10px 17px;font:500 13px 'Be Vietnam Pro';cursor:pointer;transition:.25s}button:hover,.tab.active{background:#453064;border-color:var(--violet);box-shadow:0 0 18px #8e6bd544}
-main{width:min(1040px,92%);margin:auto}.section{background:linear-gradient(145deg,#1b1430eF,#100c1deF);border:1px solid #5b4678;border-radius:22px;padding:22px;margin:0 0 20px;box-shadow:0 18px 55px #0006;backdrop-filter:blur(10px)}.section h2{font:600 20px Cinzel,serif;color:var(--gold);margin:0 0 17px}.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}.place{border:1px solid #5a4774;border-radius:18px;padding:17px 8px;text-align:center;background:linear-gradient(#30234a,#171126);min-height:145px}.place.first{min-height:178px;border-color:#c9a85e;box-shadow:0 0 28px #d3ae5b25}.medal{font-size:28px}.place strong{display:block;margin:8px 0 5px;font-size:15px;overflow-wrap:anywhere}.points{color:var(--gold);font-weight:700}.empty{color:#b7a9c9;text-align:center;padding:26px 10px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:430px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #403052;font-size:13px}th{color:#bda8df;font-size:11px;letter-spacing:1px;text-transform:uppercase}td:last-child{color:var(--gold);font-weight:700}.muted{color:var(--muted);font-size:12px;line-height:1.7}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;color:#c9b9dc;font-size:12px;margin:10px 0 6px}input,select{width:100%;padding:12px;border-radius:11px;border:1px solid #58446e;background:#0f0b1b;color:#fff;font:14px 'Be Vietnam Pro'} .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.primary{background:linear-gradient(120deg,#7051a0,#49316f);border-color:#a98aff}.danger{border-color:#87515d;color:#ffc3cf}.hidden{display:none}.notice{padding:12px 14px;border:1px dashed #705d88;border-radius:12px;color:#c8bad9;font-size:12px;line-height:1.7;margin-top:14px}footer{text-align:center;color:#837796;font-size:11px;padding:24px 12px 35px;letter-spacing:1px}
-@media(max-width:600px){.section{padding:17px}.podium{gap:7px}.place{padding:13px 5px}.place strong{font-size:12px}.admin-grid{grid-template-columns:1fr}header{padding-top:28px}}
-</style></head>
-<body>
-<header><div class="moon">☾ ✧ ☽</div><h1>NGUYỆT BẢNG</h1><div class="sub">Bảng vinh danh · Tử Nguyệt Ký</div></header>
-<nav><button class="tab active" data-tab="rank">✦ Bảng xếp hạng</button><button class="tab" data-tab="history">✧ Nhật ký điểm</button><button class="tab" data-tab="archives">🏆 Mùa đã chốt</button><button class="tab" data-tab="admin">☽ Quản trị</button></nav>
+:root{--bg:#090711;--panel:#171025;--panel2:#211530;--gold:#e8d09a;--violet:#c99af4;--muted:#c3b5d1;--line:#684b82}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f7efff;font-family:'Be Vietnam Pro',sans-serif;background:radial-gradient(ellipse at 50% -12%,#4b2c65 0,transparent 43%),radial-gradient(circle at 90% 70%,#29133c 0,transparent 35%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:55px 55px}
+header{text-align:center;padding:34px 14px 18px;position:relative} .moon{font-size:35px;color:var(--gold);text-shadow:0 0 22px #e6c987;animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) rotate(8deg)}}
+h1{font:700 clamp(27px,6vw,48px) Cinzel,serif;letter-spacing:3px;color:#f1dca8;text-shadow:0 0 25px #a77bc8;margin:8px 0}.sub{font-size:11px;letter-spacing:3px;color:#c9b6d9;text-transform:uppercase}
+nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:0 12px 22px}button{font:500 13px 'Be Vietnam Pro';color:#f4eaff;background:#211530;border:1px solid var(--line);border-radius:30px;padding:11px 17px;cursor:pointer;transition:.25s}button:hover,button.active{background:#583873;border-color:var(--violet);box-shadow:0 0 18px #b47ce755}.primary{background:linear-gradient(120deg,#8052a4,#50306e);border-color:#c99af4}.danger{border-color:#a65c75;color:#ffd0da}.hidden{display:none!important}
+main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linear-gradient(145deg,#211630ed,#100b1bee);border:1px solid #76558c;border-radius:20px;padding:21px;margin-bottom:18px;box-shadow:0 18px 50px #0007;backdrop-filter:blur(12px)}h2{font:600 20px Cinzel,serif;color:var(--gold);margin:0 0 15px}.muted{font-size:12px;color:var(--muted);line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.member{background:linear-gradient(145deg,#2b1c3c,#120d1d);border:1px solid #5e4374;border-radius:15px;padding:17px}.member strong{display:block;color:#f2dca8;font-size:16px;margin-bottom:6px}.role{font-size:11px;color:#c9a7eb;letter-spacing:1px}.empty{text-align:center;color:#ad9fbb;padding:22px}.field{margin:10px 0}label{display:block;color:#d8c6e6;font-size:12px;margin:0 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #634978;border-radius:10px;background:#0d0915;color:white;font:14px 'Be Vietnam Pro'}textarea{min-height:80px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{padding:9px 13px}.application{border:1px solid #5d4472;border-radius:15px;padding:15px;margin:10px 0;background:#1b1228}.application h3{margin:0 0 7px;color:#efdaa8}.status{display:inline-block;border:1px solid #8465a1;border-radius:30px;padding:4px 9px;font-size:10px;color:#d9c3ee}.status.approved{color:#b8efcb;border-color:#579b70}.status.rejected{color:#ffc3ce;border-color:#9c5265}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}footer{text-align:center;color:#82738e;font-size:11px;padding:20px 10px 32px;letter-spacing:1px}
+@media(max-width:560px){.panel{padding:16px}.row{display:block}.row>*{margin-bottom:8px}nav button{padding:9px 12px;font-size:12px}}
+</style></head><body>
+<header><div class="moon">☾ ✧ ☽</div><h1>NGUYỆT VIỆN</h1><div class="sub">Điện quản lý thành viên · Tử Nguyệt Ký</div></header>
+<nav><button class="active" data-tab="members">✦ Thành viên</button><button data-tab="applications">✧ Đơn ứng tuyển <span id="pendingCount"></span></button><button data-tab="admin">☽ Quản trị</button></nav>
 <main>
-<section id="rank" class="view">
-<div class="section"><h2>✦ Vinh quang dưới ánh trăng</h2><div id="podium" class="podium"></div></div>
-<div class="section"><h2>✧ Toàn bảng thành viên</h2><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Thành viên</th><th>Danh hiệu</th><th>Điểm</th></tr></thead><tbody id="ranking"></tbody></table></div><div id="noMembers" class="empty">Chưa có thành viên trên bảng. Hãy thêm thành viên trong mục Quản trị nhé.</div></div>
-</section>
-<section id="history" class="view hidden"><div class="section"><h2>✧ Nhật ký điểm thưởng</h2><div id="historyList" class="empty">Chưa có ghi chép nào.</div></div></section>
-<section id="archives" class="view hidden"><div class="section"><h2>🏆 Những mùa trăng đã khép lại</h2><p class="muted">Bảng xếp hạng từng kỳ được lưu tại đây sau khi Boss/Phó Boss chốt tuyên dương và reset điểm.</p><div id="archiveList" class="empty">Chưa có mùa nào được chốt.</div></div></section>
-<section id="admin" class="view hidden"><div class="section"><h2>☽ Điện quản trị</h2><p class="muted">Chỉ Boss và Phó Boss đăng nhập bằng email được cấp quyền mới có thể quản lý điểm. Thành viên khác chỉ xem bảng xếp hạng.</p>
-<div class="notice" id="authBox">
-  <b id="authStatus">Chưa đăng nhập quản trị.</b>
-  <label>Mật khẩu quản trị</label>
-  <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu Boss đã cài đặt">
-  <button type="button" class="primary" id="passwordLogin" style="display:block!important;width:100%;margin-top:12px;padding:15px;font-size:16px;font-weight:800">🔐 ĐĂNG NHẬP QUẢN TRỊ</button>
-  <p class="muted" id="authMessage">Boss và Phó Boss dùng chung mật khẩu. Không cần email.</p>
-  <button id="logout" class="danger hidden">Đăng xuất</button>
-</div>
-<div id="adminControls" class="hidden">
-<div class="admin-grid"><div><label>Tên thành viên</label><input id="memberName" placeholder="Nhập tên thành viên"><label>Danh hiệu</label><input id="memberTitle" placeholder="Ví dụ: Nguyệt Ảnh"></div><div><label>Số điểm thay đổi</label><input id="scoreChange" type="number" placeholder="Ví dụ: 10 hoặc -5"><label>Lý do / thành tích</label><input id="reason" placeholder="Ví dụ: Hoàn thành nhiệm vụ tuần"></div></div>
-<div class="actions"><button class="primary" id="saveMember">＋ Thêm thành viên</button><button class="primary" id="changeScore">✧ Cập nhật điểm</button><button class="danger" id="deleteMember">－ Xóa thành viên</button></div>
-<div class="notice" id="adminNotice">Chỉ người biết mật khẩu quản trị mới có thể thay đổi dữ liệu.</div>
-<div class="section" style="margin-top:18px"><h2>🌙 Khép lại mùa trăng</h2><p class="muted">Sau khi tuyên dương, nhập tên kỳ (ví dụ: Tháng 1–2/2027) rồi chốt. Hệ thống sẽ lưu lại thứ hạng và điểm cuối kỳ, sau đó đưa điểm hiện tại của mọi người về 0 để bắt đầu kỳ mới.</p><label>Tên kỳ xếp hạng</label><input id="periodTitle" placeholder="Ví dụ: Kỳ 1 · Tháng 1–2/2027"><div class="actions"><button class="primary" id="closePeriod">🏆 Chốt tuyên dương & reset điểm</button></div></div>
-</div></section>
-</main><footer>☾ TỬ NGUYỆT KÝ · MỌI VINH QUANG ĐỀU ĐƯỢC GHI DANH ☽</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL='https://ojsehhmqekcwhzrkeoow.supabase.co';
-const SUPABASE_KEY='sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let adminPassword="", isAdmin=false, members=[], history=[], archives=[];
+<section id="members" class="view"><div class="panel"><div class="section-title"><h2>✦ Gia đình Tử Nguyệt Ký</h2><span class="muted" id="memberCount"></span></div><div id="publicMembers" class="grid"><div class="empty">Đang tải danh sách…</div></div></div></section>
+<section id="applications" class="view hidden"><div class="panel"><h2>✧ Đơn ứng tuyển</h2><p class="muted">Đơn mới sẽ nằm ở mục Chờ duyệt. Khi Boss hoặc Phó Boss bấm Duyệt, tên sẽ tự chuyển vào danh sách thành viên.</p><div id="applicationList" class="empty">Đăng nhập quản trị để xem đơn ứng tuyển.</div></div></section>
+<section id="admin" class="view hidden"><div class="panel"><h2>☽ Điện quản trị</h2><div id="loginBox"><p class="muted">Boss và Phó Boss sử dụng chung một mật khẩu. Không cần email.</p><div class="field"><label>Mật khẩu quản trị</label><input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu chung"></div><button class="primary" id="login" style="width:100%">🔐 ĐĂNG NHẬP QUẢN TRỊ</button><p id="loginMessage" class="muted"></p></div><div id="controls" class="hidden"><div class="section-title"><p class="muted">Đã mở khóa quyền quản trị.</p><button id="logout" class="danger">Đăng xuất</button></div>
+<div class="panel"><h2>＋ Thêm thành viên</h2><div class="row"><div class="field"><label>Tên / biệt danh</label><input id="newName" placeholder="Tên thành viên"></div><div class="field"><label>Chức vụ</label><select id="newRole"><option>VOICE ACTOR</option><option>EDITOR</option><option>BIÊN KỊCH</option><option>VICE BOSS</option><option>BOSS</option></select></div></div><button class="primary" id="addMember">Thêm vào danh sách</button></div>
+<div class="panel"><h2>✧ Chỉnh sửa thành viên</h2><div class="field"><label>Chọn thành viên</label><select id="editMember"></select></div><div class="row"><div class="field"><label>Tên / biệt danh</label><input id="editName"></div><div class="field"><label>Chức vụ</label><select id="editRole"><option>VOICE ACTOR</option><option>EDITOR</option><option>BIÊN KỊCH</option><option>VICE BOSS</option><option>BOSS</option></select></div></div><div class="actions"><button class="primary" id="saveEdit">Lưu thay đổi</button><button class="danger" id="deleteMember">Xóa thành viên</button></div></div>
+</div></div></section>
+</main><footer>☾ TỬ NGUYỆT KÝ · QUẢN LÝ DƯỚI ÁNH TRĂNG ☽</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=window.supabase.createClient('https://ojsehhmqekcwhzrkeoow.supabase.co','sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se');
+const $=id=>document.getElementById(id);let password='',isAdmin=false,members=[],applications=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const el=id=>document.getElementById(id);
-function setAdminUI(){
- el('adminControls').classList.toggle('hidden',!isAdmin);
- el('logout').classList.toggle('hidden',!isAdmin);
- el('passwordLogin').classList.toggle('hidden',isAdmin);
- el('adminPassword').classList.toggle('hidden',isAdmin);
- el('authStatus').textContent=isAdmin?'Đã mở khóa quản trị.':'Chưa đăng nhập quản trị.';
- el('authMessage').textContent=isAdmin?'Bạn có thể quản lý thành viên, điểm và chốt mùa trăng.':'Boss và Phó Boss sử dụng mật khẩu chung. Không cần email.';
-}
-async function adminCall(action,data={}){
- const {data:result,error}=await sb.functions.invoke('nguyet-admin',{body:{password:adminPassword,action,...data}});
- if(error)throw new Error(error.message||'Không kết nối được máy chủ quản trị.');
- if(result?.error)throw new Error(result.error);
- return result;
-}
-el('passwordLogin').onclick=async()=>{
- const p=el('adminPassword').value;if(!p)return alert('Nhập mật khẩu quản trị trước nhé.');
- el('passwordLogin').disabled=true;
- try{await adminCall('verify');adminPassword=p;isAdmin=true;el('adminPassword').value='';setAdminUI();}
- catch(e){adminPassword='';alert(e.message);}
- finally{el('passwordLogin').disabled=false;}
-};
-el('logout').onclick=()=>{adminPassword='';isAdmin=false;setAdminUI();};
-async function loadData(){
-  const [mr,hr,ar]=await Promise.all([
-    sb.from('members').select('*').order('score',{ascending:false}),
-    sb.from('point_history').select('id,member_id,delta,reason,created_at,members(name)').order('created_at',{ascending:false}).limit(100),
-    sb.from('ranking_periods').select('id,title,closed_at,ranking_period_members(member_name,member_title,final_score,final_rank)').order('closed_at',{ascending:false})
-  ]);
-  if(mr.error){console.error(mr.error);el('noMembers').textContent='Không tải được dữ liệu. Vui lòng tải lại trang.';return;}
-  members=mr.data||[];history=hr.data||[];archives=ar.error?[]:(ar.data||[]);render();
-}
-function render(){
- const sorted=[...members].sort((a,b)=>b.score-a.score);
- el('podium').innerHTML=sorted.length?[1,0,2].map(idx=>{const m=sorted[idx];return m?'<div class="place '+(idx===0?'first':'')+'"><div class="medal">'+(idx===0?'👑':idx===1?'🥈':'🥉')+'</div><strong>'+esc(m.name)+'</strong><div class="points">'+m.score+' điểm</div></div>':''}).join(''):'<div class="empty" style="grid-column:1/-1">Chờ những vì sao đầu tiên tỏa sáng…</div>';
- el('ranking').innerHTML=sorted.map((m,i)=>'<tr><td>#'+(i+1)+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.title||'Tân Nguyệt')+'</td><td>'+m.score+'</td></tr>').join('');
- el('noMembers').style.display=sorted.length?'none':'block';
- el('historyList').innerHTML=history.length?history.map(h=>'<div style="padding:12px 4px;border-bottom:1px solid #403052;text-align:left"><b>'+esc(h.members?.name||'Thành viên')+'</b> · <span style="color:'+(h.delta>=0?'#e7c879':'#ff9cab')+'">'+(h.delta>0?'+':'')+h.delta+' điểm</span><div class="muted">'+esc(h.reason)+' · '+esc(new Date(h.created_at).toLocaleString('vi-VN'))+'</div></div>').join(''):'Chưa có ghi chép nào.';
- el('archiveList').innerHTML=archives.length?archives.map(p=>'<div style="padding:14px 4px;border-bottom:1px solid #403052;text-align:left"><h3 style="color:var(--gold)">'+esc(p.title)+'</h3><div class="muted">Đã chốt: '+esc(new Date(p.closed_at).toLocaleString('vi-VN'))+'</div><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Thành viên</th><th>Danh hiệu</th><th>Điểm cuối kỳ</th></tr></thead><tbody>'+[...(p.ranking_period_members||[])].sort((a,b)=>a.final_rank-b.final_rank).map(x=>'<tr><td>#'+x.final_rank+'</td><td>'+esc(x.member_name)+'</td><td>'+esc(x.member_title||'Tân Nguyệt')+'</td><td>'+x.final_score+'</td></tr>').join('')+'</tbody></table></div></div>').join(''):'Chưa có mùa nào được chốt.';
-}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));el(b.dataset.tab).classList.remove('hidden')});
-el('saveMember').onclick=async()=>{
- if(!isAdmin)return alert('Hãy đăng nhập quản trị trước nhé.');
- const name=el('memberName').value.trim();if(!name)return alert('Nhập tên thành viên trước nhé.');
- try{await adminCall('addMember',{name,title:el('memberTitle').value.trim()});el('memberName').value='';el('memberTitle').value='';await loadData();alert('Đã thêm thành viên!');}
- catch(e){alert('Không thêm được: '+e.message);}
-};
-el('changeScore').onclick=async()=>{
- if(!isAdmin)return alert('Hãy đăng nhập quản trị trước nhé.');
- const name=el('memberName').value.trim(),delta=Number(el('scoreChange').value);
- const member=members.find(x=>x.name.toLowerCase()===name.toLowerCase());
- if(!member)return alert('Không tìm thấy thành viên.');if(!Number.isInteger(delta)||delta===0)return alert('Nhập số điểm nguyên khác 0.');
- try{await adminCall('changeScore',{memberId:member.id,delta,reason:el('reason').value.trim()||'Điều chỉnh điểm'});el('scoreChange').value='';el('reason').value='';await loadData();alert('Đã cập nhật điểm!');}
- catch(e){alert('Không cập nhật được: '+e.message);}
-};
-el('closePeriod').onclick=async()=>{
- if(!isAdmin)return alert('Hãy đăng nhập quản trị trước nhé.');
- const title=el('periodTitle').value.trim();if(!title)return alert('Nhập tên kỳ xếp hạng trước nhé.');
- if(!confirm('Xác nhận chốt kỳ “'+title+'”? Bảng điểm sẽ được lưu và điểm hiện tại của tất cả thành viên sẽ về 0.'))return;
- try{await adminCall('closePeriod',{title});el('periodTitle').value='';await loadData();alert('Đã lưu bảng tuyên dương và reset điểm thành công!');}
- catch(e){alert('Chưa chốt được kỳ: '+e.message);}
-};
-el('deleteMember').onclick=async()=>{
- if(!isAdmin)return alert('Hãy đăng nhập quản trị trước nhé.');
- const name=el('memberName').value.trim(),member=members.find(x=>x.name.toLowerCase()===name.toLowerCase());
- if(!member)return alert('Không tìm thấy thành viên.');
- if(!confirm('Xóa '+member.name+' khỏi bảng?'))return;
- try{await adminCall('deleteMember',{memberId:member.id});await loadData();alert('Đã xóa thành viên.');}
- catch(e){alert('Không xóa được: '+e.message);}
-};
-(async()=>{setAdminUI();await loadData();})();
+const roles=['BOSS','VICE BOSS','VOICE ACTOR','EDITOR','BIÊN KỊCH'];
+function roleOf(s){let v=String(s||'').toUpperCase();if(v.includes('BOSS')&&!v.includes('VICE'))return 'BOSS';if(v.includes('VICE'))return 'VICE BOSS';if(v.includes('VOICE')||v==='VA')return 'VOICE ACTOR';if(v.includes('EDITOR'))return 'EDITOR';if(v.includes('BIÊN')||v.includes('BIEN'))return 'BIÊN KỊCH';return v||'THÀNH VIÊN'}
+async function call(action,data={}){const {data:r,error}=await sb.functions.invoke('nguyet-admin',{body:{password,action,...data}});if(error)throw new Error(r?.error||error.message);if(r?.error)throw new Error(r.error);return r}
+function renderMembers(){ $('memberCount').textContent=members.length+' thành viên';$('publicMembers').innerHTML=roles.map(role=>{const list=members.filter(m=>roleOf(m.title)===role);return '<div class="member"><strong>'+({BOSS:'♛ BOSS','VICE BOSS':'✧ PHÓ BOSS','VOICE ACTOR':'🎙 VOICE ACTOR',EDITOR:'✦ EDITOR','BIÊN KỊCH':'✍ BIÊN KỊCH'}[role])+'</strong><div class="role">'+(list.length?list.map(m=>esc(m.name)).join(' · '):'Chưa cập nhật thành viên')+'</div></div>'}).join('')}
+function renderAdmin(){const sel=$('editMember');sel.innerHTML=members.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' — '+esc(roleOf(m.title))+'</option>').join('');if(members.length){const m=members.find(x=>x.id===sel.value)||members[0];$('editName').value=m.name;$('editRole').value=roleOf(m.title)}else{$('editName').value=''}}
+function renderApplications(){const pending=applications.filter(a=>a.status==='pending');$('pendingCount').textContent=pending.length?'('+pending.length+')':'';$('applicationList').innerHTML=applications.length?applications.map(a=>'<article class="application"><div class="section-title"><h3>'+esc(a.name)+'</h3><span class="status '+esc(a.status)+'">'+({pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Đã từ chối'}[a.status]||a.status)+'</span></div><p class="muted">Vị trí: '+esc(a.position)+' · Năm sinh: '+esc(a.year||'Chưa ghi')+'</p><p class="muted">Kinh nghiệm: '+esc(a.experience||'Chưa ghi')+'</p><p class="muted">Drama: '+esc(a.drama||'Chưa trả lời')+'</p>'+(a.status==='pending'?'<div class="actions"><button class="primary" data-approve="'+a.id+'">✓ Duyệt đơn</button><button class="danger" data-reject="'+a.id+'">Từ chối</button></div>':'')+'</article>').join(''):'<div class="empty">Chưa có đơn ứng tuyển nào.</div>';document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>review(b.dataset.approve,'approve'));document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>review(b.dataset.reject,'reject'))}
+async function loadAdmin(){const d=await call('getData');members=d.members||[];applications=d.applications||[];renderMembers();renderAdmin();renderApplications()}
+async function review(id,decision){const app=applications.find(x=>x.id===id);if(!app)return;if(!confirm(decision==='approve'?'Duyệt '+app.name+' và thêm vào danh sách thành viên?':'Từ chối đơn của '+app.name+'?'))return;try{await call('reviewApplication',{applicationId:id,decision});await loadAdmin();alert(decision==='approve'?'Đã duyệt! Tên thành viên đã tự thêm vào danh sách.':'Đã từ chối đơn.')}catch(e){alert('Có lỗi: '+e.message)}}
+$('login').onclick=async()=>{const p=$('password').value;if(!p)return $('loginMessage').textContent='Nhập mật khẩu trước nhé.';$('login').disabled=true;try{password=p;await call('verify');isAdmin=true;$('loginBox').classList.add('hidden');$('controls').classList.remove('hidden');await loadAdmin();}catch(e){password='';$('loginMessage').textContent=e.message}finally{$('login').disabled=false}};
+$('logout').onclick=()=>{password='';isAdmin=false;$('loginBox').classList.remove('hidden');$('controls').classList.add('hidden');$('password').value='';$('applicationList').textContent='Đăng nhập quản trị để xem đơn ứng tuyển.'};
+$('addMember').onclick=async()=>{const name=$('newName').value.trim();if(!name)return alert('Nhập tên thành viên.');try{await call('addMember',{name,title:$('newRole').value});$('newName').value='';await loadAdmin();alert('Đã thêm thành viên.')}catch(e){alert(e.message)}};
+$('editMember').onchange=renderAdmin;
+$('saveEdit').onclick=async()=>{const id=$('editMember').value,name=$('editName').value.trim();if(!id||!name)return alert('Chọn và nhập tên thành viên.');try{await call('updateMember',{memberId:id,name,title:$('editRole').value});await loadAdmin();alert('Đã lưu thay đổi.')}catch(e){alert(e.message)}};
+$('deleteMember').onclick=async()=>{const id=$('editMember').value,m=members.find(x=>x.id===id);if(!m||!confirm('Xóa '+m.name+' khỏi danh sách?'))return;try{await call('deleteMember',{memberId:id});await loadAdmin();alert('Đã xóa thành viên.')}catch(e){alert(e.message)}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='applications'&&isAdmin)renderApplications()});
+(async()=>{const {data,error}=await sb.from('members').select('id,name,title').order('name');if(!error){members=data||[];renderMembers()}else $('publicMembers').innerHTML='<div class="empty">Chưa tải được danh sách thành viên.</div>'})();
 </script></body></html>
