@@ -15,13 +15,14 @@ main{width:min(1040px,92%);margin:auto}.section{background:linear-gradient(145de
 </style></head>
 <body>
 <header><div class="moon">☾ ✧ ☽</div><h1>NGUYỆT BẢNG</h1><div class="sub">Bảng vinh danh · Tử Nguyệt Ký</div></header>
-<nav><button class="tab active" data-tab="rank">✦ Bảng xếp hạng</button><button class="tab" data-tab="history">✧ Nhật ký điểm</button><button class="tab" data-tab="admin">☽ Quản trị</button></nav>
+<nav><button class="tab active" data-tab="rank">✦ Bảng xếp hạng</button><button class="tab" data-tab="history">✧ Nhật ký điểm</button><button class="tab" data-tab="archives">🏆 Mùa đã chốt</button><button class="tab" data-tab="admin">☽ Quản trị</button></nav>
 <main>
 <section id="rank" class="view">
 <div class="section"><h2>✦ Vinh quang dưới ánh trăng</h2><div id="podium" class="podium"></div></div>
 <div class="section"><h2>✧ Toàn bảng thành viên</h2><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Thành viên</th><th>Danh hiệu</th><th>Điểm</th></tr></thead><tbody id="ranking"></tbody></table></div><div id="noMembers" class="empty">Chưa có thành viên trên bảng. Hãy thêm thành viên trong mục Quản trị nhé.</div></div>
 </section>
 <section id="history" class="view hidden"><div class="section"><h2>✧ Nhật ký điểm thưởng</h2><div id="historyList" class="empty">Chưa có ghi chép nào.</div></div></section>
+<section id="archives" class="view hidden"><div class="section"><h2>🏆 Những mùa trăng đã khép lại</h2><p class="muted">Bảng xếp hạng từng kỳ được lưu tại đây sau khi Boss/Phó Boss chốt tuyên dương và reset điểm.</p><div id="archiveList" class="empty">Chưa có mùa nào được chốt.</div></div></section>
 <section id="admin" class="view hidden"><div class="section"><h2>☽ Điện quản trị</h2><p class="muted">Chỉ Boss và Phó Boss đăng nhập bằng email được cấp quyền mới có thể quản lý điểm. Thành viên khác chỉ xem bảng xếp hạng.</p>
 <div class="notice" id="authBox">
   <b id="authStatus">Chưa đăng nhập quản trị.</b>
@@ -31,7 +32,8 @@ main{width:min(1040px,92%);margin:auto}.section{background:linear-gradient(145de
 </div>
 <div class="admin-grid"><div><label>Tên thành viên</label><input id="memberName" placeholder="Nhập tên thành viên"><label>Danh hiệu</label><input id="memberTitle" placeholder="Ví dụ: Nguyệt Ảnh"></div><div><label>Số điểm thay đổi</label><input id="scoreChange" type="number" placeholder="Ví dụ: 10 hoặc -5"><label>Lý do / thành tích</label><input id="reason" placeholder="Ví dụ: Hoàn thành nhiệm vụ tuần"></div></div>
 <div class="actions"><button class="primary" id="saveMember">＋ Thêm thành viên</button><button class="primary" id="changeScore">✧ Cập nhật điểm</button><button class="danger" id="deleteMember">－ Xóa thành viên</button></div>
-<div class="notice" id="adminNotice">Các thao tác quản trị chỉ hoạt động sau khi đăng nhập bằng email Boss hoặc Phó Boss.</div></div></section>
+<div class="notice" id="adminNotice">Các thao tác quản trị chỉ hoạt động sau khi đăng nhập bằng email Boss hoặc Phó Boss.</div>
+<div class="section" style="margin-top:18px"><h2>🌙 Khép lại mùa trăng</h2><p class="muted">Sau khi tuyên dương, nhập tên kỳ (ví dụ: Tháng 1–2/2027) rồi chốt. Hệ thống sẽ lưu lại thứ hạng và điểm cuối kỳ, sau đó đưa điểm hiện tại của mọi người về 0 để bắt đầu kỳ mới.</p><label>Tên kỳ xếp hạng</label><input id="periodTitle" placeholder="Ví dụ: Kỳ 1 · Tháng 1–2/2027"><div class="actions"><button class="primary" id="closePeriod">🏆 Chốt tuyên dương & reset điểm</button></div></div></div></section>
 </main><footer>☾ TỬ NGUYỆT KÝ · MỌI VINH QUANG ĐỀU ĐƯỢC GHI DANH ☽</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -39,7 +41,7 @@ const SUPABASE_URL='https://ojsehhmqekcwhzrkeoow.supabase.co';
 const SUPABASE_KEY='sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const ADMINS=['huynhthihan53@gmail.com','longhoang5345@gmail.com'];
-let currentUser=null, isAdmin=false, members=[], history=[];
+let currentUser=null, isAdmin=false, members=[], history=[], archives=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el=id=>document.getElementById(id);
 function setAdminUI(){
@@ -51,12 +53,13 @@ function setAdminUI(){
   el('authMessage').textContent=isAdmin?'Bạn có quyền quản lý thành viên và điểm số.':currentUser?'Email này không nằm trong danh sách Boss/Phó Boss.':'Chỉ hai email được cấp quyền mới có thể thay đổi dữ liệu.';
 }
 async function loadData(){
-  const [mr,hr]=await Promise.all([
+  const [mr,hr,ar]=await Promise.all([
     sb.from('members').select('*').order('score',{ascending:false}),
-    sb.from('point_history').select('id,member_id,delta,reason,created_at,members(name)').order('created_at',{ascending:false}).limit(100)
+    sb.from('point_history').select('id,member_id,delta,reason,created_at,members(name)').order('created_at',{ascending:false}).limit(100),
+    sb.from('ranking_periods').select('id,title,closed_at,ranking_period_members(member_name,member_title,final_score,final_rank)').order('closed_at',{ascending:false})
   ]);
   if(mr.error){console.error(mr.error);el('noMembers').textContent='Không tải được dữ liệu. Vui lòng tải lại trang.';return;}
-  members=mr.data||[];history=hr.data||[];render();
+  members=mr.data||[];history=hr.data||[];archives=ar.error?[]:(ar.data||[]);render();
 }
 function render(){
  const sorted=[...members].sort((a,b)=>b.score-a.score);
@@ -64,6 +67,7 @@ function render(){
  el('ranking').innerHTML=sorted.map((m,i)=>'<tr><td>#'+(i+1)+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.title||'Tân Nguyệt')+'</td><td>'+m.score+'</td></tr>').join('');
  el('noMembers').style.display=sorted.length?'none':'block';
  el('historyList').innerHTML=history.length?history.map(h=>'<div style="padding:12px 4px;border-bottom:1px solid #403052;text-align:left"><b>'+esc(h.members?.name||'Thành viên')+'</b> · <span style="color:'+(h.delta>=0?'#e7c879':'#ff9cab')+'">'+(h.delta>0?'+':'')+h.delta+' điểm</span><div class="muted">'+esc(h.reason)+' · '+esc(new Date(h.created_at).toLocaleString('vi-VN'))+'</div></div>').join(''):'Chưa có ghi chép nào.';
+ el('archiveList').innerHTML=archives.length?archives.map(p=>'<div style="padding:14px 4px;border-bottom:1px solid #403052;text-align:left"><h3 style="color:var(--gold)">'+esc(p.title)+'</h3><div class="muted">Đã chốt: '+esc(new Date(p.closed_at).toLocaleString('vi-VN'))+'</div><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Thành viên</th><th>Danh hiệu</th><th>Điểm cuối kỳ</th></tr></thead><tbody>'+[...(p.ranking_period_members||[])].sort((a,b)=>a.final_rank-b.final_rank).map(x=>'<tr><td>#'+x.final_rank+'</td><td>'+esc(x.member_name)+'</td><td>'+esc(x.member_title||'Tân Nguyệt')+'</td><td>'+x.final_score+'</td></tr>').join('')+'</tbody></table></div></div>').join(''):'Chưa có mùa nào được chốt.';
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));el(b.dataset.tab).classList.remove('hidden')});
 el('sendLogin').onclick=async()=>{
@@ -92,6 +96,14 @@ el('changeScore').onclick=async()=>{
  const {error:he}=await sb.from('point_history').insert({member_id:m.id,delta,reason:el('reason').value.trim()||'Điều chỉnh điểm',created_by:currentUser.id});
  if(he)alert('Điểm đã đổi nhưng chưa ghi được nhật ký: '+he.message);
  el('scoreChange').value='';el('reason').value='';await loadData();alert('Đã cập nhật điểm!');
+};
+el('closePeriod').onclick=async()=>{
+ if(!isAdmin)return alert('Chỉ Boss và Phó Boss mới được chốt kỳ.');
+ const title=el('periodTitle').value.trim();if(!title)return alert('Nhập tên kỳ xếp hạng trước nhé.');
+ if(!confirm('Xác nhận chốt kỳ “'+title+'”? Bảng điểm sẽ được lưu làm tư liệu tuyên dương và điểm hiện tại của tất cả thành viên sẽ về 0.'))return;
+ const {data,error}=await sb.rpc('close_nguyet_bang_period',{p_title:title});
+ if(error)return alert('Chưa chốt được kỳ: '+error.message);
+ el('periodTitle').value='';await loadData();alert('Đã lưu bảng tuyên dương và reset điểm thành công!');
 };
 el('deleteMember').onclick=async()=>{
  if(!isAdmin)return alert('Bạn không có quyền quản trị.');
