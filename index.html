@@ -22,22 +22,90 @@ main{width:min(1040px,92%);margin:auto}.section{background:linear-gradient(145de
 <div class="section"><h2>✧ Toàn bảng thành viên</h2><div class="table-wrap"><table><thead><tr><th>Hạng</th><th>Thành viên</th><th>Danh hiệu</th><th>Điểm</th></tr></thead><tbody id="ranking"></tbody></table></div><div id="noMembers" class="empty">Chưa có thành viên trên bảng. Hãy thêm thành viên trong mục Quản trị nhé.</div></div>
 </section>
 <section id="history" class="view hidden"><div class="section"><h2>✧ Nhật ký điểm thưởng</h2><div id="historyList" class="empty">Chưa có ghi chép nào.</div></div></section>
-<section id="admin" class="view hidden"><div class="section"><h2>☽ Điện quản trị</h2><p class="muted">Dành cho Boss và Phó Boss: thêm thành viên, cộng hoặc trừ điểm và ghi nhận thành tích.</p>
+<section id="admin" class="view hidden"><div class="section"><h2>☽ Điện quản trị</h2><p class="muted">Chỉ Boss và Phó Boss đăng nhập bằng email được cấp quyền mới có thể quản lý điểm. Thành viên khác chỉ xem bảng xếp hạng.</p>
+<div class="notice" id="authBox">
+  <b id="authStatus">Chưa đăng nhập quản trị.</b>
+  <div class="admin-grid" style="margin-top:10px"><div><label>Email Boss / Phó Boss</label><input id="adminEmail" type="email" placeholder="Nhập email được cấp quyền"></div><div style="display:flex;align-items:end"><button class="primary" id="sendLogin">Gửi liên kết đăng nhập</button></div></div>
+  <p class="muted" id="authMessage">Chỉ hai email đã được cấp quyền mới có thể thay đổi dữ liệu. Hãy mở liên kết Supabase gửi đến email của bạn.</p>
+  <button id="logout" class="danger hidden">Đăng xuất</button>
+</div>
 <div class="admin-grid"><div><label>Tên thành viên</label><input id="memberName" placeholder="Nhập tên thành viên"><label>Danh hiệu</label><input id="memberTitle" placeholder="Ví dụ: Nguyệt Ảnh"></div><div><label>Số điểm thay đổi</label><input id="scoreChange" type="number" placeholder="Ví dụ: 10 hoặc -5"><label>Lý do / thành tích</label><input id="reason" placeholder="Ví dụ: Hoàn thành nhiệm vụ tuần"></div></div>
 <div class="actions"><button class="primary" id="saveMember">＋ Thêm thành viên</button><button class="primary" id="changeScore">✧ Cập nhật điểm</button><button class="danger" id="deleteMember">－ Xóa thành viên</button></div>
-<div class="notice">Lưu ý: phiên bản hiện tại lưu dữ liệu trên trình duyệt và thiết bị đang sử dụng. Dữ liệu chưa tự đồng bộ cho các thành viên khác. Cần kết nối cơ sở dữ liệu để Boss và Phó Boss cùng quản lý từ nhiều máy.</div></div></section>
+<div class="notice" id="adminNotice">Các thao tác quản trị chỉ hoạt động sau khi đăng nhập bằng email Boss hoặc Phó Boss.</div></div></section>
 </main><footer>☾ TỬ NGUYỆT KÝ · MỌI VINH QUANG ĐỀU ĐƯỢC GHI DANH ☽</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const KEY='nguyetBangDataV1';let data=JSON.parse(localStorage.getItem(KEY)||'{"members":[],"history":[]}');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){let sorted=[...data.members].sort((a,b)=>b.points-a.points);document.getElementById('podium').innerHTML=sorted.length? [1,0,2].map((idx)=>{let m=sorted[idx];return m?'<div class="place '+(idx===0?'first':'')+'"><div class="medal">'+(idx===0?'👑':idx===1?'🥈':'🥉')+'</div><strong>'+esc(m.name)+'</strong><div class="points">'+m.points+' điểm</div></div>':''}).join(''):'<div class="empty" style="grid-column:1/-1">Chờ những vì sao đầu tiên tỏa sáng…</div>';
-document.getElementById('ranking').innerHTML=sorted.map((m,i)=>'<tr><td>#'+(i+1)+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.title||'Tân Nguyệt')+'</td><td>'+m.points+'</td></tr>').join('');document.getElementById('noMembers').style.display=sorted.length?'none':'block';
-document.getElementById('historyList').innerHTML=data.history.length?data.history.slice().reverse().map(h=>'<div style="padding:12px 4px;border-bottom:1px solid #403052;text-align:left"><b>'+esc(h.name)+'</b> · <span style="color:'+(h.delta>=0?'#e7c879':'#ff9cab')+'">'+(h.delta>0?'+':'')+h.delta+' điểm</span><div class="muted">'+esc(h.reason)+' · '+esc(h.date)+'</div></div>').join(''):'Chưa có ghi chép nào.'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden')});
-const name=()=>document.getElementById('memberName').value.trim();
-document.getElementById('saveMember').onclick=()=>{let n=name();if(!n)return alert('Nhập tên thành viên trước nhé.');if(data.members.some(m=>m.name.toLowerCase()===n.toLowerCase()))return alert('Tên này đã có trong bảng.');data.members.push({name:n,title:document.getElementById('memberTitle').value.trim(),points:0});save();render();alert('Đã thêm thành viên!')};
-document.getElementById('changeScore').onclick=()=>{let n=name(),delta=Number(document.getElementById('scoreChange').value);let m=data.members.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!m)return alert('Không tìm thấy thành viên.');if(!Number.isFinite(delta)||delta===0)return alert('Nhập số điểm khác 0.');m.points+=delta;data.history.push({name:m.name,delta,reason:document.getElementById('reason').value.trim()||'Điều chỉnh điểm',date:new Date().toLocaleString('vi-VN')});save();render();alert('Đã cập nhật điểm!')};
-document.getElementById('deleteMember').onclick=()=>{let n=name();let i=data.members.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());if(i<0)return alert('Không tìm thấy thành viên.');if(!confirm('Xóa '+data.members[i].name+' khỏi bảng?'))return;data.members.splice(i,1);save();render()};
-render();
+const SUPABASE_URL='https://ojsehhmqekcwhzrkeoow.supabase.co';
+const SUPABASE_KEY='sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMINS=['huynhthihan53@gmail.com','longhoang5345@gmail.com'];
+let currentUser=null, isAdmin=false, members=[], history=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=id=>document.getElementById(id);
+function setAdminUI(){
+  const allowed=!!isAdmin;
+  document.querySelectorAll('#memberName,#memberTitle,#scoreChange,#reason,#saveMember,#changeScore,#deleteMember').forEach(x=>x.disabled=!allowed);
+  document.querySelectorAll('#admin .admin-grid:not(#authBox .admin-grid),#admin .actions').forEach(x=>x.style.display=allowed?'grid':'none');
+  el('logout').classList.toggle('hidden',!currentUser);
+  el('authStatus').textContent=currentUser?(isAdmin?'Đã đăng nhập quản trị: '+currentUser.email:'Đã đăng nhập: '+currentUser.email+' (chỉ có quyền xem)'):'Chưa đăng nhập quản trị.';
+  el('authMessage').textContent=isAdmin?'Bạn có quyền quản lý thành viên và điểm số.':currentUser?'Email này không nằm trong danh sách Boss/Phó Boss.':'Chỉ hai email được cấp quyền mới có thể thay đổi dữ liệu.';
+}
+async function loadData(){
+  const [mr,hr]=await Promise.all([
+    sb.from('members').select('*').order('score',{ascending:false}),
+    sb.from('point_history').select('id,member_id,delta,reason,created_at,members(name)').order('created_at',{ascending:false}).limit(100)
+  ]);
+  if(mr.error){console.error(mr.error);el('noMembers').textContent='Không tải được dữ liệu. Vui lòng tải lại trang.';return;}
+  members=mr.data||[];history=hr.data||[];render();
+}
+function render(){
+ const sorted=[...members].sort((a,b)=>b.score-a.score);
+ el('podium').innerHTML=sorted.length?[1,0,2].map(idx=>{const m=sorted[idx];return m?'<div class="place '+(idx===0?'first':'')+'"><div class="medal">'+(idx===0?'👑':idx===1?'🥈':'🥉')+'</div><strong>'+esc(m.name)+'</strong><div class="points">'+m.score+' điểm</div></div>':''}).join(''):'<div class="empty" style="grid-column:1/-1">Chờ những vì sao đầu tiên tỏa sáng…</div>';
+ el('ranking').innerHTML=sorted.map((m,i)=>'<tr><td>#'+(i+1)+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.title||'Tân Nguyệt')+'</td><td>'+m.score+'</td></tr>').join('');
+ el('noMembers').style.display=sorted.length?'none':'block';
+ el('historyList').innerHTML=history.length?history.map(h=>'<div style="padding:12px 4px;border-bottom:1px solid #403052;text-align:left"><b>'+esc(h.members?.name||'Thành viên')+'</b> · <span style="color:'+(h.delta>=0?'#e7c879':'#ff9cab')+'">'+(h.delta>0?'+':'')+h.delta+' điểm</span><div class="muted">'+esc(h.reason)+' · '+esc(new Date(h.created_at).toLocaleString('vi-VN'))+'</div></div>').join(''):'Chưa có ghi chép nào.';
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));el(b.dataset.tab).classList.remove('hidden')});
+el('sendLogin').onclick=async()=>{
+ const email=el('adminEmail').value.trim().toLowerCase();
+ if(!email)return alert('Nhập email trước nhé.');
+ if(!ADMINS.includes(email))return alert('Email này chưa được cấp quyền quản trị.');
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ el('authMessage').textContent=error?'Không gửi được email: '+error.message:'Đã gửi liên kết đăng nhập đến '+email+'. Hãy mở email và bấm liên kết.';
+};
+el('logout').onclick=async()=>{await sb.auth.signOut();};
+const memberName=()=>el('memberName').value.trim();
+el('saveMember').onclick=async()=>{
+ if(!isAdmin)return alert('Bạn không có quyền quản trị.');
+ const n=memberName();if(!n)return alert('Nhập tên thành viên trước nhé.');
+ const {error}=await sb.from('members').insert({name:n,title:el('memberTitle').value.trim(),score:0});
+ if(error)return alert('Không thêm được: '+error.message);
+ el('memberName').value='';el('memberTitle').value='';await loadData();alert('Đã thêm thành viên!');
+};
+el('changeScore').onclick=async()=>{
+ if(!isAdmin)return alert('Bạn không có quyền quản trị.');
+ const n=memberName(),delta=Number(el('scoreChange').value);
+ const m=members.find(x=>x.name.toLowerCase()===n.toLowerCase());
+ if(!m)return alert('Không tìm thấy thành viên.');if(!Number.isFinite(delta)||delta===0)return alert('Nhập số điểm khác 0.');
+ const {error}=await sb.from('members').update({score:m.score+delta}).eq('id',m.id);
+ if(error)return alert('Không cập nhật được: '+error.message);
+ const {error:he}=await sb.from('point_history').insert({member_id:m.id,delta,reason:el('reason').value.trim()||'Điều chỉnh điểm',created_by:currentUser.id});
+ if(he)alert('Điểm đã đổi nhưng chưa ghi được nhật ký: '+he.message);
+ el('scoreChange').value='';el('reason').value='';await loadData();alert('Đã cập nhật điểm!');
+};
+el('deleteMember').onclick=async()=>{
+ if(!isAdmin)return alert('Bạn không có quyền quản trị.');
+ const n=memberName(),m=members.find(x=>x.name.toLowerCase()===n.toLowerCase());
+ if(!m)return alert('Không tìm thấy thành viên.');
+ if(!confirm('Xóa '+m.name+' khỏi bảng? Nhật ký điểm liên quan cũng sẽ bị xóa.'))return;
+ const {error}=await sb.from('members').delete().eq('id',m.id);
+ if(error)return alert('Không xóa được: '+error.message);
+ await loadData();alert('Đã xóa thành viên.');
+};
+sb.auth.onAuthStateChange(async(_event,session)=>{
+ currentUser=session?.user||null;
+ isAdmin=!!currentUser&&ADMINS.includes((currentUser.email||'').toLowerCase());
+ setAdminUI();await loadData();
+});
+(async()=>{const {data}=await sb.auth.getSession();currentUser=data.session?.user||null;isAdmin=!!currentUser&&ADMINS.includes((currentUser.email||'').toLowerCase());setAdminUI();await loadData();})();
 </script></body></html>
