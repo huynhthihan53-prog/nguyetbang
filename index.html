@@ -20,7 +20,7 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <div class="panel" style="border-color:#c99af4;background:linear-gradient(120deg,#29183c,#171025)">
  <h2>💜 Góc Tâm Sự Tử Nguyệt</h2>
  <p class="muted">Một góc nhỏ để chúng ta chia sẻ tâm trạng, chuyện vui buồn và những điều muốn nói. Hãy luôn tử tế và tôn trọng nhau nhé.</p>
- <div class="field"><label for="moodMember">Tên thành viên</label><select id="moodMember"><option value="">— Chọn tên của bạn —</option></select></div>
+ <div class="field"><label for="moodMember">Tên thành viên</label><input id="moodMember" list="memberNameList" placeholder="Nhập tên hoặc chọn gợi ý"><datalist id="memberNameList"></datalist></div>
  <div class="field"><label for="moodContent">Hôm nay bạn muốn chia sẻ điều gì?</label><textarea id="moodContent" maxlength="1200" rows="4" placeholder="Cứ viết thoải mái nhé... (tối đa 1.200 ký tự)"></textarea><small class="muted" id="moodCharCount">0/1.200</small></div>
  <div class="field"><label for="moodImage">Đính kèm ảnh (không bắt buộc)</label><input id="moodImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Ảnh JPG, PNG hoặc WEBP · tối đa 5MB.</small><div id="moodImagePreview" class="hidden" style="margin-top:10px"></div></div>
  <button class="primary" id="submitMood" style="width:100%">ĐĂNG CHIA SẺ 💜</button><p id="moodMessage" class="muted"></p>
@@ -29,9 +29,9 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 </section>
 <section id="voting" class="view hidden">
 <div class="panel"><h2>✧ Bình chọn thành viên tháng <span id="voteMonth"></span></h2><p class="muted">Mỗi thành viên được gửi một lượt mỗi tháng, gồm 1 phiếu cho mỗi hạng mục. Không được tự bình chọn cho mình. Phiếu đã gửi không thể sửa.</p>
-<div id="voteForm"><div class="field"><label>Chọn tên của bạn</label><select id="voterSelect"><option value="">— Chọn tên thành viên —</option></select></div>
-<div class="field"><label>♡ Người được yêu thích nhất</label><select id="favoriteSelect"><option value="">— Chọn thành viên —</option></select></div>
-<div class="field"><label>✦ Người đáng tin cậy nhất</label><select id="trustSelect"><option value="">— Chọn thành viên —</option></select></div>
+<div id="voteForm"><div class="field"><label>Chọn tên của bạn</label><input id="voterSelect" list="voteVoterNames" placeholder="Nhập tên của bạn"><datalist id="voteVoterNames"></datalist></div>
+<div class="field"><label>♡ Người được yêu thích nhất</label><input id="favoriteSelect" list="voteFavoriteNames" placeholder="Nhập tên người được yêu thích"><datalist id="voteFavoriteNames"></datalist></div>
+<div class="field"><label>✦ Người đáng tin cậy nhất</label><input id="trustSelect" list="voteTrustNames" placeholder="Nhập tên người đáng tin cậy"><datalist id="voteTrustNames"></datalist></div>
 <button class="primary" id="submitVote" style="width:100%">GỬI BÌNH CHỌN</button><p id="voteMessage" class="muted"></p></div>
 <div id="alreadyVoted" class="empty hidden"></div>
 </div>
@@ -41,7 +41,7 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <section id="announcements" class="view hidden"><div class="panel"><h2>📜 Bảng thông báo Tử Nguyệt Ký</h2><p class="muted">Thông báo và tin tức chung của gia đình.</p><div id="announcementList" class="grid"><div class="empty">Đang tải…</div></div></div></section>
 <section id="calendar" class="view hidden"><div class="panel"><h2>🗓 Lịch hoạt động</h2><p class="muted">Lịch casting, deadline, lịch thu âm và sinh hoạt nhóm.</p><div id="eventList" class="grid"><div class="empty">Đang tải…</div></div></div></section>
 <section id="profiles" class="view hidden"><div class="panel"><h2>👤 Hồ sơ thành viên</h2><p class="muted">Chỉ hiển thị tên thành viên và vai trò trong Tử Nguyệt Ký.</p><div id="profileList" class="grid"><div class="empty">Đang tải…</div></div></div></section>
-<section id="journal" class="view hidden"><div class="panel"><h2>🎧 Nhật ký luyện thanh âm</h2><p class="muted">Thành viên có thể ghi lại ngày luyện tập, cảm nhận và đường dẫn bản thu trên Drive.</p><div class="row"><div class="field"><label>Tên thành viên</label><select id="logMember"></select></div><div class="field"><label>Hình thức luyện tập</label><select id="logType"><option>Voice</option><option>Đọc thoại cảm xúc</option><option>Luyện phát âm</option><option>Lồng tiếng nhân vật</option></select></div></div><div class="row"><div class="field"><label>Ngày luyện tập</label><input id="logDate" type="date"></div><div class="field"><label>Link bản thu (không bắt buộc)</label><input id="logUrl" placeholder="Dán link Drive nếu muốn lưu"></div></div><div class="field"><label>Ghi chú cảm nhận</label><textarea id="logNote" placeholder="Hôm nay mình luyện được gì? Cần cải thiện điều gì?"></textarea></div><button class="primary" id="saveLog">LƯU NHẬT KÝ</button><p id="logMessage" class="muted"></p></div><div class="panel"><h2>Nhật ký gần đây</h2><div id="practiceLogList" class="grid"></div></div></section>
+<section id="journal" class="view hidden"><div class="panel"><h2>🎧 Nhật ký luyện thanh âm</h2><p class="muted">Thành viên có thể ghi lại ngày luyện tập, cảm nhận và đường dẫn bản thu trên Drive.</p><div class="row"><div class="field"><label>Tên thành viên</label><input id="logMember" list="memberNameList" placeholder="Nhập tên thành viên"></div><div class="field"><label>Hình thức luyện tập</label><select id="logType"><option>Voice</option><option>Đọc thoại cảm xúc</option><option>Luyện phát âm</option><option>Lồng tiếng nhân vật</option></select></div></div><div class="row"><div class="field"><label>Ngày luyện tập</label><input id="logDate" type="date"></div><div class="field"><label>Link bản thu (không bắt buộc)</label><input id="logUrl" placeholder="Dán link Drive nếu muốn lưu"></div></div><div class="field"><label>Ghi chú cảm nhận</label><textarea id="logNote" placeholder="Hôm nay mình luyện được gì? Cần cải thiện điều gì?"></textarea></div><button class="primary" id="saveLog">LƯU NHẬT KÝ</button><p id="logMessage" class="muted"></p></div><div class="panel"><h2>Nhật ký gần đây</h2><div id="practiceLogList" class="grid"></div></div></section>
 <section id="projects" class="view hidden"><div class="panel"><h2>🎬 Kho dự án</h2><p class="muted">Nơi lưu các sản phẩm voice, video edit, kịch bản và dự án đã hoàn thành.</p><div id="projectList" class="grid"></div></div></section>
 <section id="badges" class="view hidden"><div class="panel"><h2>🏅 Huy hiệu thành tích</h2><p class="muted">Những dấu ấn và đóng góp đáng nhớ của thành viên.</p><div id="badgeList" class="grid"></div></div></section>
 <section id="suggestions" class="view hidden"><div class="panel"><h2>✉ Hòm thư góp ý</h2><p class="muted">Góp ý sẽ được gửi riêng đến Boss và Phó Boss, không hiển thị công khai.</p><div class="field"><label>Tên / biệt danh (có thể ghi Ẩn danh)</label><input id="suggestName" placeholder="Tên của bạn hoặc Ẩn danh"></div><div class="field"><label>Nội dung góp ý</label><textarea id="suggestText" placeholder="Bạn muốn góp ý điều gì?"></textarea></div><button class="primary" id="sendSuggestion">GỬI GÓP Ý RIÊNG</button><p id="suggestMessage" class="muted"></p><div id="suggestionAdminList" class="hidden"></div></div></section>
@@ -93,10 +93,10 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <div class="panel"><h2>🗓 Thêm lịch hoạt động</h2><input id="eventTitle" placeholder="Tên hoạt động"><textarea id="eventDetails" placeholder="Nội dung / ghi chú"></textarea><label>Ngày giờ</label><input id="eventAt" type="datetime-local"><button class="primary" id="postEvent">THÊM LỊCH</button></div>
 
 <div class="panel"><h2>🎬 Thêm dự án</h2><input id="projectTitle" placeholder="Tên dự án"><textarea id="projectDesc" placeholder="Mô tả dự án"></textarea><input id="projectUrl" placeholder="Link sản phẩm / Drive https://..."><select id="projectStatus"><option>Đang thực hiện</option><option>Đang tuyển vai</option><option>Đã hoàn thành</option><option>Tạm hoãn</option></select><button class="primary" id="postProject">LƯU DỰ ÁN</button></div>
-<div class="panel"><h2>🏅 Trao huy hiệu</h2><select id="badgeMember"></select><input id="badgeName" placeholder="Tên huy hiệu, ví dụ: VA triển vọng"><textarea id="badgeNote" placeholder="Lý do tuyên dương"></textarea><button class="primary" id="giveBadge">TRAO HUY HIỆU</button></div>
+<div class="panel"><h2>🏅 Trao huy hiệu</h2><input id="badgeMember" list="memberNameList" placeholder="Nhập tên thành viên"><input id="badgeName" placeholder="Tên huy hiệu, ví dụ: VA triển vọng"><textarea id="badgeNote" placeholder="Lý do tuyên dương"></textarea><button class="primary" id="giveBadge">TRAO HUY HIỆU</button></div>
 <div class="panel"><h2>✉ Hòm thư góp ý riêng</h2><div id="adminSuggestions" class="empty">Đăng nhập để xem góp ý.</div></div>
 <div class="panel"><h2>＋ Thêm thành viên</h2><div class="row"><div class="field"><label>Tên / biệt danh</label><input id="newName" placeholder="Tên thành viên"></div><div class="field"><label>Chức vụ (có thể chọn nhiều)</label><select id="newRole" multiple><option>VOICE ACTOR</option><option>EDITOR</option><option>BIÊN KỊCH</option><option>VICE BOSS</option><option>BOSS</option></select></div></div><button class="primary" id="addMember">Thêm vào danh sách</button></div>
-<div class="panel"><h2>✧ Chỉnh sửa thành viên</h2><div class="field"><label>Chọn thành viên</label><select id="editMember"></select></div><div class="row"><div class="field"><label>Tên / biệt danh</label><input id="editName"></div><div class="field"><label>Chức vụ (có thể chọn nhiều)</label><select id="editRole" multiple><option>VOICE ACTOR</option><option>EDITOR</option><option>BIÊN KỊCH</option><option>VICE BOSS</option><option>BOSS</option></select></div></div><div class="actions"><button class="primary" id="saveEdit">Lưu thay đổi</button><button class="danger" id="deleteMember">Xóa thành viên</button></div></div>
+<div class="panel"><h2>✧ Chỉnh sửa thành viên</h2><div class="field"><label>Chọn thành viên</label><input id="editMember" list="adminMemberNames" placeholder="Nhập tên thành viên cần chỉnh sửa"><datalist id="adminMemberNames"></datalist></div><div class="row"><div class="field"><label>Tên / biệt danh</label><input id="editName"></div><div class="field"><label>Chức vụ (có thể chọn nhiều)</label><select id="editRole" multiple><option>VOICE ACTOR</option><option>EDITOR</option><option>BIÊN KỊCH</option><option>VICE BOSS</option><option>BOSS</option></select></div></div><div class="actions"><button class="primary" id="saveEdit">Lưu thay đổi</button><button class="danger" id="deleteMember">Xóa thành viên</button></div></div>
 </div></div></section>
 </main><footer>☾ TỬ NGUYỆT KÝ · QUẢN LÝ DƯỚI ÁNH TRĂNG ☽</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
@@ -408,7 +408,7 @@ async function loadCommunity(){
  $('eventList').innerHTML=d.events.length?d.events.map(x=>communityCard(x.title,x.details,new Date(x.event_at).toLocaleString('vi-VN'))).join(''):'<div class="empty">Chưa có lịch hoạt động.</div>';
 
  $('badgeList').innerHTML=d.badges.length?d.badges.map(x=>{const m=members.find(m=>m.id===x.member_id);return communityCard('🏅 '+x.badge_name,m?.name||'Thành viên',x.badge_note+' · '+new Date(x.awarded_at).toLocaleDateString('vi-VN'))}).join(''):'<div class="empty">Chưa có huy hiệu.</div>';
- if($('badgeMember'))$('badgeMember').innerHTML=memberOptions();
+ if($('badgeMember'))$('badgeMember').value=$('badgeMember').value||'';
 }
 async function loadPrivateCommunity(){
  if(!isAdmin)return;
@@ -416,7 +416,7 @@ async function loadPrivateCommunity(){
  $('profileList').innerHTML=members.length?members.map(m=>communityCard(m.name,rolesFor(m.title).join(' · ')||'Thành viên')).join(''):'<div class="empty">Chưa có thành viên.</div>';
  $('practiceLogList').innerHTML=d.practiceLogs.length?d.practiceLogs.map(x=>communityCard(x.member_name+' · '+x.practice_type,x.note,x.practiced_at,x.recording_url)).join(''):'<div class="empty">Chưa có nhật ký luyện tập.</div>';
  $('projectList').innerHTML=d.projects.length?d.projects.map(x=>communityCard(x.title,x.description,x.status,x.project_url)).join(''):'<div class="empty">Chưa có dự án.</div>';
- $('logMember').innerHTML=memberOptions();
+ $('logMember').value=$('logMember').value||'';
  if($('logDate')&&!$('logDate').value)$('logDate').value=new Date().toISOString().slice(0,10);
 }
 async function loadSuggestionAdmin(){
@@ -429,8 +429,8 @@ $('postAnnouncement').onclick=async()=>{try{const r=await call('saveAnnouncement
 $('postEvent').onclick=async()=>{try{await call('saveEvent',{title:$('eventTitle').value,details:$('eventDetails').value,eventAt:new Date($('eventAt').value).toISOString()});await loadCommunity();alert('Đã thêm lịch hoạt động.')}catch(e){alert(e.message)}};
 
 $('postProject').onclick=async()=>{try{await call('saveProject',{title:$('projectTitle').value,description:$('projectDesc').value,projectUrl:$('projectUrl').value,status:$('projectStatus').value});await loadCommunity();alert('Đã thêm dự án.')}catch(e){alert(e.message)}};
-$('giveBadge').onclick=async()=>{try{await call('awardBadge',{memberId:$('badgeMember').value,badgeName:$('badgeName').value,badgeNote:$('badgeNote').value});await loadCommunity();alert('Đã trao huy hiệu.')}catch(e){alert(e.message)}};
-$('saveLog').onclick=async()=>{try{await call('submitPracticeLog',{memberName:members.find(m=>m.id===$('logMember').value)?.name||'',practiceType:$('logType').value,practicedAt:$('logDate').value,note:$('logNote').value,recordingUrl:$('logUrl').value});$('logMessage').textContent='Đã lưu nhật ký luyện tập!';$('logNote').value='';$('logUrl').value='';await loadCommunity()}catch(e){$('logMessage').textContent=e.message}};
+$('giveBadge').onclick=async()=>{const m=findMemberByName($('badgeMember').value);if(!m)return alert('Nhập đúng tên thành viên cần trao huy hiệu.');try{await call('awardBadge',{memberId:m.id,badgeName:$('badgeName').value,badgeNote:$('badgeNote').value});await loadCommunity();alert('Đã trao huy hiệu.')}catch(e){alert(e.message)}};
+$('saveLog').onclick=async()=>{const m=findMemberByName($('logMember').value);if(!m)return $('logMessage').textContent='Nhập đúng tên thành viên trong danh sách nhé.';try{await call('submitPracticeLog',{memberName:m.name,practiceType:$('logType').value,practicedAt:$('logDate').value,note:$('logNote').value,recordingUrl:$('logUrl').value});$('logMessage').textContent='Đã lưu nhật ký luyện tập!';$('logNote').value='';$('logUrl').value='';await loadCommunity()}catch(e){$('logMessage').textContent=e.message}};
 $('sendSuggestion').onclick=async()=>{try{await callPublic('submitSuggestion',{senderName:$('suggestName').value||'Ẩn danh',message:$('suggestText').value});$('suggestMessage').textContent='Đã gửi góp ý riêng đến Boss và Phó Boss. Cảm ơn bạn!';$('suggestText').value=''}catch(e){$('suggestMessage').textContent=e.message}};
 
 const roles=['BOSS','VICE BOSS','VOICE ACTOR','EDITOR','BIÊN KỊCH'];
@@ -461,11 +461,14 @@ if('serviceWorker' in navigator && 'PushManager' in window){navigator.serviceWor
 async function callPublic(action,data={}){const {data:r,error}=await sb.functions.invoke('nguyet-admin',{body:{action,...data}});if(error)throw new Error(r?.error||error.message);if(r?.error)throw new Error(r.error);return r}
 let moodPosts=[];
 let moodPreviewUrl='';
-function refreshMoodMemberOptions(){
- const sel=$('moodMember');if(!sel)return;
- const chosen=sel.value;
- sel.innerHTML='<option value="">— Chọn tên của bạn —</option>'+members.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+'</option>').join('');
- if(members.some(m=>m.name===chosen))sel.value=chosen;
+function fillMemberNameLists(){
+ const html=members.map(m=>'<option value="'+esc(m.name)+'"></option>').join('');
+ ['memberNameList','voteVoterNames','voteFavoriteNames','voteTrustNames','adminMemberNames'].forEach(id=>{const el=$(id);if(el)el.innerHTML=html});
+}
+function refreshMoodMemberOptions(){fillMemberNameLists()}
+function findMemberByName(value,list=members){
+ const name=String(value||'').trim().toLocaleLowerCase('vi');
+ return list.find(m=>String(m.name||'').trim().toLocaleLowerCase('vi')===name)||null;
 }
 function renderMoodPosts(){
  const feed=$('moodFeed');
@@ -493,8 +496,8 @@ $('moodImage').addEventListener('change',()=>{
 });
 $('refreshMoods').onclick=loadMoodPosts;
 $('submitMood').onclick=async()=>{
- const memberName=$('moodMember').value,content=$('moodContent').value.trim(),file=$('moodImage').files?.[0];
- if(!memberName)return $('moodMessage').textContent='Bạn chọn tên thành viên trước nhé.';
+ const memberName=$('moodMember').value.trim(),content=$('moodContent').value.trim(),file=$('moodImage').files?.[0];
+ if(!findMemberByName(memberName))return $('moodMessage').textContent='Nhập đúng tên thành viên trong danh sách nhé.';
  if(!content)return $('moodMessage').textContent='Bạn viết vài dòng tâm sự nhé.';
  if(content.length>1200)return $('moodMessage').textContent='Nội dung tối đa 1.200 ký tự.';
  if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024))return $('moodMessage').textContent='Ảnh phải là JPG, PNG hoặc WEBP và tối đa 5MB.';
@@ -522,25 +525,33 @@ function tally(month,key){const counts={};voteData.votes.filter(v=>v.month_key==
 function boardHtml(items){return items.length?items.map((x,i)=>'<p style="margin:9px 0;color:#ead9fa"><b>'+(i+1)+'. '+esc(x[0])+'</b> <span class="muted">— '+x[1]+' phiếu</span></p>').join(''):'<p class="muted">Chưa có bình chọn.</p>'}
 function renderVote(){
  $('voteMonth').textContent=monthLabel(voteData.month);
- const voter=$('voterSelect')?.value||'',favorite=$('favoriteSelect')?.value||'',trust=$('trustSelect')?.value||'';
- const opts=(exclude='')=>'<option value="">— Chọn thành viên —</option>'+voteData.members.filter(m=>m.id!==exclude).map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('');
- $('voterSelect').innerHTML=opts();$('voterSelect').value=voter;
- $('favoriteSelect').innerHTML=opts(voter);$('favoriteSelect').value=favorite!==voter?favorite:'';
- $('trustSelect').innerHTML=opts(voter);$('trustSelect').value=trust!==voter?trust:'';
+ const voterName=$('voterSelect')?.value||'',voter=findMemberByName(voterName,voteData.members),voterId=voter?.id||'';
+ const allowed=voteData.members.filter(m=>m.id!==voterId);
+ const makeList=list=>list.map(m=>'<option value="'+esc(m.name)+'"></option>').join('');
+ $('voteVoterNames').innerHTML=makeList(voteData.members);
+ $('voteFavoriteNames').innerHTML=makeList(allowed);
+ $('voteTrustNames').innerHTML=makeList(allowed);
+ const favorite=findMemberByName($('favoriteSelect').value,voteData.members),trust=findMemberByName($('trustSelect').value,voteData.members);
  const closed=voteData.periods.some(p=>p.month_key===voteData.month&&p.status==='closed');
- const sent=voteData.votes.some(v=>v.month_key===voteData.month&&v.voter_member_id===voter);
+ const sent=!!voterId&&voteData.votes.some(v=>v.month_key===voteData.month&&v.voter_member_id===voterId);
  $('voteForm').classList.toggle('hidden',closed||sent);$('alreadyVoted').classList.toggle('hidden',!(closed||sent));
  $('alreadyVoted').textContent=closed?'Kỳ bình chọn tháng này đã được Boss chốt.':(sent?'Tên này đã gửi bình chọn trong tháng. Cảm ơn bạn!':'');
- $('boardMonth').innerHTML=[...new Set([voteData.month,...voteData.votes.map(v=>v.month_key),...voteData.periods.map(p=>p.month_key)])].sort().reverse().map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
- const bm=$('boardMonth').value||voteData.month; $('boardMonth').value=bm;
+ $('boardMonth').innerHTML=[...new Set([voteData.month,...voteData.votes.map(v=>v.month_key),...voteData.periods.map(v=>v.month_key)])].sort().reverse().map(m=>'<option value="'+m+'">'+monthLabel(m)+'</option>').join('');
+ const bm=$('boardMonth').value||voteData.month;$('boardMonth').value=bm;
  $('favoriteBoard').innerHTML=boardHtml(tally(bm,'favorite_name'));$('trustBoard').innerHTML=boardHtml(tally(bm,'trustworthy_name'));
  const p=voteData.periods.find(x=>x.month_key===bm);$('boardStatus').textContent=p?.status==='closed'?'Kỳ bình chọn đã được chốt và lưu trữ.':(bm===voteData.month?'Kỳ bình chọn đang mở.':'Kết quả tháng đã lưu.');
- $('voterSelect').onchange=renderVote;
- $('submitVote').onclick=async()=>{const voterId=$('voterSelect').value,favoriteId=$('favoriteSelect').value,trustworthyId=$('trustSelect').value;if(!voterId||!favoriteId||!trustworthyId)return $('voteMessage').textContent='Vui lòng chọn đủ tên và hai hạng mục.';if(voterId===favoriteId||voterId===trustworthyId)return $('voteMessage').textContent='Bạn không thể bình chọn cho chính mình.';if(!confirm('Gửi bình chọn tháng này? Bạn sẽ không thể sửa sau khi gửi.'))return;$('submitVote').disabled=true;try{await callPublic('submitVote',{voterId,favoriteId,trustworthyId});await loadVoteData();alert('Đã gửi bình chọn thành công!')}catch(e){$('voteMessage').textContent=e.message}finally{$('submitVote').disabled=false}};
+ $('voterSelect').oninput=()=>{const v=findMemberByName($('voterSelect').value,voteData.members);$('voteFavoriteNames').innerHTML=makeList(voteData.members.filter(m=>m.id!==v?.id));$('voteTrustNames').innerHTML=makeList(voteData.members.filter(m=>m.id!==v?.id));};
+ $('submitVote').onclick=async()=>{
+  const voter=findMemberByName($('voterSelect').value,voteData.members),favorite=findMemberByName($('favoriteSelect').value,voteData.members),trustworthy=findMemberByName($('trustSelect').value,voteData.members);
+  if(!voter||!favorite||!trustworthy)return $('voteMessage').textContent='Nhập đúng tên thành viên ở cả ba ô nhé.';
+  if(voter.id===favorite.id||voter.id===trustworthy.id)return $('voteMessage').textContent='Bạn không thể bình chọn cho chính mình.';
+  if(!confirm('Gửi bình chọn tháng này? Bạn sẽ không thể sửa sau khi gửi.'))return;
+  $('submitVote').disabled=true;try{await callPublic('submitVote',{voterId:voter.id,favoriteId:favorite.id,trustworthyId:trustworthy.id});await loadVoteData();alert('Đã gửi bình chọn thành công!')}catch(e){$('voteMessage').textContent=e.message}finally{$('submitVote').disabled=false}
+ };
  $('boardMonth').onchange=()=>{const m=$('boardMonth').value;$('favoriteBoard').innerHTML=boardHtml(tally(m,'favorite_name'));$('trustBoard').innerHTML=boardHtml(tally(m,'trustworthy_name'));const p=voteData.periods.find(x=>x.month_key===m);$('boardStatus').textContent=p?.status==='closed'?'Kỳ bình chọn đã được chốt và lưu trữ.':(m===voteData.month?'Kỳ bình chọn đang mở.':'Kết quả tháng đã lưu.')};
 }
 function renderMembers(){ $('memberCount').textContent=members.length+' thành viên';$('publicMembers').innerHTML=roles.map(role=>{const list=members.filter(m=>rolesFor(m.title).includes(role));return '<div class="member"><strong>'+({BOSS:'♛ BOSS','VICE BOSS':'✧ PHÓ BOSS','VOICE ACTOR':'🎙 VOICE ACTOR',EDITOR:'✦ EDITOR','BIÊN KỊCH':'✍ BIÊN KỊCH'}[role])+'</strong><div class="role">'+(list.length?list.map(m=>esc(m.name)).join(' · '):'Chưa cập nhật thành viên')+'</div></div>'}).join('')}
-function renderAdmin(){const period=voteData.periods.find(p=>p.month_key===voteData.month);$('voteAdminInfo').textContent='Tháng '+voteData.month+' · '+voteData.votes.filter(v=>v.month_key===voteData.month).length+' lượt đã gửi · '+(period?.status==='closed'?'Đã đóng':'Đang mở');$('closeVotePeriod').disabled=period?.status==='closed';const sel=$('editMember');sel.innerHTML=members.map(m=>'<option value="'+m.id+'">'+esc(m.name)+' — '+esc(rolesFor(m.title).join(' + '))+'</option>').join('');if(members.length){const m=members.find(x=>x.id===sel.value)||members[0];$('editName').value=m.name;const chosen=rolesFor(m.title);Array.from($('editRole').options).forEach(o=>o.selected=chosen.includes(o.value))}else{$('editName').value='';Array.from($('editRole').options).forEach(o=>o.selected=false)}}
+function renderAdmin(){const period=voteData.periods.find(p=>p.month_key===voteData.month);$('voteAdminInfo').textContent='Tháng '+voteData.month+' · '+voteData.votes.filter(v=>v.month_key===voteData.month).length+' lượt đã gửi · '+(period?.status==='closed'?'Đã đóng':'Đang mở');$('closeVotePeriod').disabled=period?.status==='closed';fillMemberNameLists();const m=findMemberByName($('editMember').value)||members[0];if(m){$('editMember').value=m.name;$('editName').value=m.name;const chosen=rolesFor(m.title);Array.from($('editRole').options).forEach(o=>o.selected=chosen.includes(o.value))}else{$('editName').value='';Array.from($('editRole').options).forEach(o=>o.selected=false)}}
 function renderApplications(){const pending=applications.filter(a=>a.status==='pending');$('pendingCount').textContent=pending.length?'('+pending.length+')':'';$('applicationList').innerHTML=applications.length?applications.map(a=>'<article class="application"><div class="section-title"><h3>'+esc(a.name)+'</h3><span class="status '+esc(a.status)+'">'+({pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Đã từ chối'}[a.status]||a.status)+'</span></div><p class="muted">Vị trí: '+esc(a.position)+' · Năm sinh: '+esc(a.year||'Chưa ghi')+'</p><p class="muted">Kinh nghiệm: '+esc(a.experience||'Chưa ghi')+'</p><p class="muted">Drama: '+esc(a.drama||'Chưa trả lời')+'</p>'+(a.writing_sample?'<div class="panel"><b>Bài viết/kịch bản:</b><p class="muted" style="white-space:pre-wrap">'+esc(a.writing_sample)+'</p></div>':'')+(a.voice_gender?'<p class="muted">Bài test VA: '+esc(a.voice_gender)+' · Các đoạn đã chọn: '+esc(a.voice_lines||'')+'</p>':'')+(a.editor_video_url?'<p class="muted">Video Editor: <a style="color:#e2c1ff" target="_blank" rel="noopener" href="'+esc(a.editor_video_url)+'">Xem video dự tuyển</a></p>':'')+(a.voice_audio_url?'<p class="muted">Bản thu VA: <a style="color:#e2c1ff" target="_blank" rel="noopener" href="'+esc(a.voice_audio_url)+'">Nghe bản thu</a></p>':'')+(a.status==='pending'?'<div class="actions"><button class="primary" data-approve="'+a.id+'">✓ Duyệt đơn</button><button class="danger" data-reject="'+a.id+'">Từ chối</button></div>':'')+'</article>').join(''):'<div class="empty">Chưa có đơn ứng tuyển nào.</div>';document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>review(b.dataset.approve,'approve'));document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>review(b.dataset.reject,'reject'))}
 async function loadAdmin(){const d=await call('getData');members=d.members||[];applications=d.applications||[];voteData={...voteData,votes:d.votes||[],periods:d.periods||[]};renderMembers();renderAdmin();renderApplications();renderVote()}
 async function review(id,decision){const app=applications.find(x=>x.id===id);if(!app)return;if(!confirm(decision==='approve'?'Duyệt '+app.name+' và thêm vào danh sách thành viên?':'Từ chối đơn của '+app.name+'?'))return;try{await call('reviewApplication',{applicationId:id,decision});await loadAdmin();alert(decision==='approve'?'Đã duyệt! Tên thành viên đã tự thêm vào danh sách.':'Đã từ chối đơn.')}catch(e){alert('Có lỗi: '+e.message)}}
@@ -548,9 +559,9 @@ $('login').onclick=async()=>{const p=$('password').value;if(!p)return $('loginMe
 $('closeVotePeriod').onclick=async()=>{if(!confirm('Đóng kỳ bình chọn tháng '+voteData.month+'? Thành viên sẽ không thể gửi phiếu mới.'))return;try{await call('closeVotePeriod',{month:voteData.month});await loadVoteData();await loadAdmin();alert('Đã chốt kỳ bình chọn.')}catch(e){alert(e.message)}};
 $('logout').onclick=()=>{password='';isAdmin=false;document.querySelectorAll('nav button[data-tab="journal"],nav button[data-tab="projects"],nav button[data-tab="profiles"]').forEach(b=>b.classList.add('hidden'));if(['journal','projects'].includes(document.querySelector('nav button.active')?.dataset.tab))document.querySelector('nav button[data-tab="members"]').click();$('loginBox').classList.remove('hidden');$('controls').classList.add('hidden');$('password').value='';$('applicationList').textContent='Đăng nhập quản trị để xem đơn ứng tuyển.'};
 $('addMember').onclick=async()=>{const name=$('newName').value.trim();if(!name)return alert('Nhập tên thành viên.');try{const title=Array.from($('newRole').selectedOptions).map(o=>o.value).join(', ');if(!title)return alert('Chọn ít nhất một chức vụ.');await call('addMember',{name,title});$('newName').value='';await loadAdmin();alert('Đã thêm thành viên.')}catch(e){alert(e.message)}};
-$('editMember').onchange=renderAdmin;
-$('saveEdit').onclick=async()=>{const id=$('editMember').value,name=$('editName').value.trim();if(!id||!name)return alert('Chọn và nhập tên thành viên.');try{const title=Array.from($('editRole').selectedOptions).map(o=>o.value).join(', ');if(!title)return alert('Chọn ít nhất một chức vụ.');await call('updateMember',{memberId:id,name,title});await loadAdmin();alert('Đã lưu thay đổi.')}catch(e){alert(e.message)}};
-$('deleteMember').onclick=async()=>{const id=$('editMember').value,m=members.find(x=>x.id===id);if(!m||!confirm('Xóa '+m.name+' khỏi danh sách?'))return;try{await call('deleteMember',{memberId:id});await loadAdmin();alert('Đã xóa thành viên.')}catch(e){alert(e.message)}};
+$('editMember').oninput=()=>{const m=findMemberByName($('editMember').value);if(!m)return;$('editName').value=m.name;const chosen=rolesFor(m.title);Array.from($('editRole').options).forEach(o=>o.selected=chosen.includes(o.value))};
+$('saveEdit').onclick=async()=>{const selected=findMemberByName($('editMember').value),id=selected?.id,name=$('editName').value.trim();if(!id||!name)return alert('Nhập đúng tên thành viên cần chỉnh sửa.');try{const title=Array.from($('editRole').selectedOptions).map(o=>o.value).join(', ');if(!title)return alert('Chọn ít nhất một chức vụ.');await call('updateMember',{memberId:id,name,title});await loadAdmin();alert('Đã lưu thay đổi.')}catch(e){alert(e.message)}};
+$('deleteMember').onclick=async()=>{const m=findMemberByName($('editMember').value),id=m?.id;if(!m||!confirm('Xóa '+m.name+' khỏi danh sách?'))return;try{await call('deleteMember',{memberId:id});await loadAdmin();alert('Đã xóa thành viên.')}catch(e){alert(e.message)}};
 document.querySelectorAll('[data-open-practice]').forEach(b=>b.onclick=()=>document.querySelector('nav button[data-tab="practice"]').click());document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(['journal','projects','profiles'].includes(b.dataset.tab)&&!isAdmin){alert('Mục này chỉ dành cho Boss.');return;}document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='applications'&&isAdmin)renderApplications();if(b.dataset.tab==='moods'){refreshMoodMemberOptions();loadMoodPosts();}if(b.dataset.tab==='voting')loadVoteData().catch(e=>$('voteMessage').textContent=e.message);if(['announcements','calendar','badges'].includes(b.dataset.tab))loadCommunity().catch(e=>console.error(e));if(b.dataset.tab==='profiles'&&isAdmin)loadPrivateCommunity().catch(e=>console.error(e));if(b.dataset.tab==='suggestions'&&isAdmin)loadSuggestionAdmin().catch(e=>console.error(e))});
 (async()=>{const {data,error}=await sb.from('members').select('id,name,title').order('name');if(!error){members=data||[];renderMembers();refreshMoodMemberOptions()}else $('publicMembers').innerHTML='<div class="empty">Chưa tải được danh sách thành viên.</div>';try{await loadVoteData()}catch(e){$('voteMessage').textContent='Chưa tải được bình chọn: '+e.message}try{await loadCommunity()}catch(e){console.error(e)}try{await loadMoodPosts()}catch(e){console.error(e)} })();
 </script></body></html>
