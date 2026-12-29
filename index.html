@@ -28,7 +28,7 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <section id="practice" class="view hidden">
 <div class="panel">
 <h2>🎙️ Luyện Thanh Âm · Voice Studio</h2>
-<p class="muted">Chọn vai diễn và cảm xúc, đọc thoại rồi thu âm. Sau khi kết thúc, bạn có thể nghe lại chính bản ghi của mình. Không còn phần máy nhận diện hay chấm điểm.</p>
+<p class="muted">Chọn vai diễn và cảm xúc, đọc thoại rồi thu âm. Bộ lọc micro sẽ giảm một phần tiếng ồn nền; sau khi kết thúc, bạn có thể nghe lại chính bản ghi của mình.</p>
 <div class="row">
 <div class="field"><label>Chọn giọng</label><select id="practiceGender"><option value="Nữ">VA nữ</option><option value="Nam">VA nam</option></select></div>
 <div class="field"><label>Chọn thử thách</label><select id="practiceScript"></select></div>
@@ -119,9 +119,28 @@ $('startPractice').onclick=async()=>{
   $('practicePlaybackPanel').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
-  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{
+   channelCount:{ideal:1},sampleRate:{ideal:48000},
+   echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true}
+  }});
+  // Lọc dải trầm/rít và nén nhẹ để giọng nói rõ, đều hơn khi nghe lại.
+  let recordStream=mediaStream;
+  let recordAudioContext=null;
+  if(window.AudioContext){
+   try{
+    recordAudioContext=new AudioContext();
+    const source=recordAudioContext.createMediaStreamSource(mediaStream);
+    const highpass=recordAudioContext.createBiquadFilter();highpass.type='highpass';highpass.frequency.value=105;highpass.Q.value=0.7;
+    const lowpass=recordAudioContext.createBiquadFilter();lowpass.type='lowpass';lowpass.frequency.value=8500;lowpass.Q.value=0.7;
+    const compressor=recordAudioContext.createDynamicsCompressor();compressor.threshold.value=-30;compressor.knee.value=18;compressor.ratio.value=3.5;compressor.attack.value=0.008;compressor.release.value=0.22;
+    const destination=recordAudioContext.createMediaStreamDestination();
+    source.connect(highpass);highpass.connect(lowpass);lowpass.connect(compressor);compressor.connect(destination);
+    recordStream=destination.stream;
+    await recordAudioContext.resume();
+   }catch(e){console.warn('Không bật được bộ lọc giọng:',e);recordStream=mediaStream}
+  }
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-  mediaRecorder=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);
+  mediaRecorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
   mediaRecorder.onstop=()=>{
    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
@@ -136,7 +155,7 @@ $('startPractice').onclick=async()=>{
   };
   mediaRecorder.start(250);practiceStarted=Date.now();
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
-  $('practiceStatus').textContent='Đang ghi âm giọng nói của bạn…';
+  $('practiceStatus').textContent='Đang thu giọng nói với lọc ồn…';
  }catch(e){$('practiceStatus').textContent='Không thể bắt đầu ghi âm: '+e.message}
 };
 $('stopPractice').onclick=()=>{
