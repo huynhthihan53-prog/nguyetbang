@@ -14,7 +14,7 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <header><div class="moon">☾ ✧ ☽</div><h1>NGUYỆT VIỆN</h1><div class="sub">Điện quản lý thành viên · Tử Nguyệt Ký</div></header>
 <nav><button class="active" data-tab="members">✦ Thành viên</button><button data-tab="practice" style="background:linear-gradient(120deg,#8052a4,#50306e);border-color:#e8d09a;box-shadow:0 0 18px #b47ce755">🎙 Luyện Thanh Âm</button><button data-tab="voting">✧ Bình chọn & Bảng Vàng</button><button data-tab="applications">✧ Đơn ứng tuyển <span id="pendingCount"></span></button><button data-tab="announcements">📜 Thông báo</button><button data-tab="calendar">🗓 Lịch hoạt động</button><button class="hidden" data-tab="profiles">👤 Hồ sơ</button><button class="hidden" data-tab="journal">🎧 Nhật ký voice</button><button class="hidden" data-tab="projects">🎬 Dự án</button><button data-tab="badges">🏅 Huy hiệu</button><button data-tab="suggestions">✉ Góp ý</button><button data-tab="admin">☽ Quản trị</button></nav>
 <main>
-<section id="members" class="view"><div class="panel" style="text-align:center;border-color:#c99af4;background:linear-gradient(120deg,#29183c,#171025)"><h2>🎙️ Phòng luyện Thanh Âm</h2><p class="muted">Thoại luyện tập riêng, không trùng bài tuyển VA. Chọn vai, thu âm và nghe lại chính giọng của mình.</p><button class="primary" data-open-practice="1">VÀO LUYỆN THANH ÂM ✦</button></div><div class="panel"><div class="section-title"><h2>✦ Gia đình Tử Nguyệt Ký</h2><span class="muted" id="memberCount"></span></div><div id="publicMembers" class="grid"><div class="empty">Đang tải danh sách…</div></div></div></section>
+<section id="members" class="view"><section class="panel" style="text-align:center;border-color:#9d7ac0;background:linear-gradient(120deg,#241532,#130d1d)"><h2>🔔 Thông báo trên điện thoại</h2><p class="muted">Bật một lần để nhận tin mới từ Boss và Phó Boss, kể cả khi không mở Nguyệt Viện.</p><button class="primary" id="enablePush">BẬT THÔNG BÁO 🔔</button><p class="muted" id="pushStatus">Thiết bị này chưa đăng ký nhận thông báo.</p></section><div class="panel" style="text-align:center;border-color:#c99af4;background:linear-gradient(120deg,#29183c,#171025)"><h2>🎙️ Phòng luyện Thanh Âm</h2><p class="muted">Thoại luyện tập riêng, không trùng bài tuyển VA. Chọn vai, thu âm và nghe lại chính giọng của mình.</p><button class="primary" data-open-practice="1">VÀO LUYỆN THANH ÂM ✦</button></div><div class="panel"><div class="section-title"><h2>✦ Gia đình Tử Nguyệt Ký</h2><span class="muted" id="memberCount"></span></div><div id="publicMembers" class="grid"><div class="empty">Đang tải danh sách…</div></div></div></section>
 <section id="voting" class="view hidden">
 <div class="panel"><h2>✧ Bình chọn thành viên tháng <span id="voteMonth"></span></h2><p class="muted">Mỗi thành viên được gửi một lượt mỗi tháng, gồm 1 phiếu cho mỗi hạng mục. Không được tự bình chọn cho mình. Phiếu đã gửi không thể sửa.</p>
 <div id="voteForm"><div class="field"><label>Chọn tên của bạn</label><select id="voterSelect"><option value="">— Chọn tên thành viên —</option></select></div>
@@ -76,7 +76,7 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <section id="applications" class="view hidden"><div class="panel"><h2>✧ Đơn ứng tuyển</h2><p class="muted">Đơn mới sẽ nằm ở mục Chờ duyệt. Khi Boss hoặc Phó Boss bấm Duyệt, tên sẽ tự chuyển vào danh sách thành viên.</p><div id="applicationList" class="empty">Đăng nhập quản trị để xem đơn ứng tuyển.</div></div></section>
 <section id="admin" class="view hidden"><div class="panel"><h2>☽ Điện quản trị</h2><div id="loginBox"><p class="muted">Boss và Phó Boss sử dụng chung một mật khẩu. Không cần email.</p><div class="field"><label>Mật khẩu quản trị</label><input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu chung"></div><button class="primary" id="login" style="width:100%">🔐 ĐĂNG NHẬP QUẢN TRỊ</button><p id="loginMessage" class="muted"></p></div><div id="controls" class="hidden"><div class="section-title"><p class="muted">Đã mở khóa quyền quản trị.</p><button id="logout" class="danger">Đăng xuất</button></div>
 <div class="panel"><h2>🏆 Quản lý Bảng Vàng</h2><p class="muted" id="voteAdminInfo">Đang tải dữ liệu bình chọn…</p><button class="danger" id="closeVotePeriod">Đóng kỳ bình chọn tháng này</button><p class="muted">Chỉ đóng khi đã hết tháng hoặc Boss muốn chốt kết quả. Phiếu cũ vẫn được lưu trong kho lưu trữ.</p></div>
-<div class="panel"><h2>📜 Đăng thông báo</h2><input id="annTitle" placeholder="Tiêu đề thông báo"><textarea id="annBody" placeholder="Nội dung thông báo"></textarea><label><input id="annPinned" type="checkbox" style="width:auto"> Ghim thông báo</label><button class="primary" id="postAnnouncement">ĐĂNG THÔNG BÁO</button></div>
+<div class="panel"><h2>📜 Đăng thông báo</h2><p class="muted">Khi bấm đăng, thông báo sẽ tự gửi đến các thiết bị đã bật nhận thông báo.</p><input id="annTitle" placeholder="Tiêu đề thông báo"><textarea id="annBody" placeholder="Nội dung thông báo"></textarea><label><input id="annPinned" type="checkbox" style="width:auto"> Ghim thông báo</label><button class="primary" id="postAnnouncement">ĐĂNG THÔNG BÁO</button></div>
 <div class="panel"><h2>🗓 Thêm lịch hoạt động</h2><input id="eventTitle" placeholder="Tên hoạt động"><textarea id="eventDetails" placeholder="Nội dung / ghi chú"></textarea><label>Ngày giờ</label><input id="eventAt" type="datetime-local"><button class="primary" id="postEvent">THÊM LỊCH</button></div>
 
 <div class="panel"><h2>🎬 Thêm dự án</h2><input id="projectTitle" placeholder="Tên dự án"><textarea id="projectDesc" placeholder="Mô tả dự án"></textarea><input id="projectUrl" placeholder="Link sản phẩm / Drive https://..."><select id="projectStatus"><option>Đang thực hiện</option><option>Đang tuyển vai</option><option>Đã hoàn thành</option><option>Tạm hoãn</option></select><button class="primary" id="postProject">LƯU DỰ ÁN</button></div>
@@ -423,6 +423,27 @@ $('sendSuggestion').onclick=async()=>{try{await callPublic('submitSuggestion',{s
 const roles=['BOSS','VICE BOSS','VOICE ACTOR','EDITOR','BIÊN KỊCH'];
 function roleOf(s){let v=String(s||'').toUpperCase();if(v.includes('BOSS')&&!v.includes('VICE'))return 'BOSS';if(v.includes('VICE'))return 'VICE BOSS';if(v.includes('VOICE')||v==='VA')return 'VOICE ACTOR';if(v.includes('EDITOR'))return 'EDITOR';if(v.includes('BIÊN')||v.includes('BIEN'))return 'BIÊN KỊCH';return v||'THÀNH VIÊN'}function rolesFor(s){return [...new Set(String(s||'').split(',').map(x=>roleOf(x.trim())).filter(x=>roles.includes(x))) ]}
 async function call(action,data={}){const {data:r,error}=await sb.functions.invoke('nguyet-admin',{body:{password,action,...data}});if(error)throw new Error(r?.error||error.message);if(r?.error)throw new Error(r.error);return r}
+
+const PUSH_PUBLIC_KEY="BBh7vlQGVONeHULy8CSwiFm6ghUIhz5ZqPDiqgrxt6mizO3AD81jDQZ0aQpIKdSZjVRgXn33SwfJI8WD1yoEIe4";
+function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+async function enablePush(){
+ const status=$('pushStatus'),btn=$('enablePush');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='Trình duyệt này chưa hỗ trợ thông báo đẩy. Hãy thử Chrome.';return}
+ btn.disabled=true;status.textContent='Đang đăng ký thiết bị…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Bạn chưa cấp quyền thông báo. Hãy bật quyền thông báo cho trang trong cài đặt trình duyệt.');
+  const reg=await navigator.serviceWorker.register('./sw.js');
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(PUSH_PUBLIC_KEY)});
+  await callPublic('savePushSubscription',{subscription:sub.toJSON()});
+  status.textContent='✓ Thiết bị này đã bật nhận thông báo từ Nguyệt Viện.';
+  btn.textContent='ĐÃ BẬT THÔNG BÁO ✓';
+ }catch(e){status.textContent=e.message||'Không thể bật thông báo.';btn.disabled=false}
+}
+$('enablePush').onclick=enablePush;
+if('serviceWorker' in navigator && 'PushManager' in window){navigator.serviceWorker.register('./sw.js').then(async reg=>{const sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){$('pushStatus').textContent='✓ Thiết bị này đã bật nhận thông báo.';$('enablePush').textContent='ĐÃ BẬT THÔNG BÁO ✓'}}).catch(()=>{})}
+
 async function callPublic(action,data={}){const {data:r,error}=await sb.functions.invoke('nguyet-admin',{body:{action,...data}});if(error)throw new Error(r?.error||error.message);if(r?.error)throw new Error(r.error);return r}
 function monthLabel(m){const [y,mo]=m.split('-');return 'Tháng '+Number(mo)+'/'+y}
 async function loadVoteData(){voteData=await callPublic('getVoteData');renderVote()}
