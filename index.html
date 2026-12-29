@@ -139,7 +139,6 @@ $('startPractice').onclick=async()=>{
  if(!SR){$('practiceStatus').textContent='Trình duyệt chưa hỗ trợ nhận diện. Hãy mở bằng Google Chrome mới nhất và bật mạng.';return}
  try{
   practiceStopping=false;practiceRecognitionFailed=false;practiceAllFinal='';practiceSessionFinal='';practiceTranscript='';
-  // SpeechRecognition tự quản lý micro; không mở MediaRecorder song song vì Android Chrome có thể báo audio-capture.
   recordedChunks=[];
   $('practicePlayback').classList.add('hidden');
   const beginRecognition=()=>{
@@ -168,16 +167,37 @@ $('startPractice').onclick=async()=>{
   };
   practiceStarted=Date.now();practiceElapsed=0;
   $('startPractice').disabled=true;$('stopPractice').disabled=false;$('practiceResult').classList.add('hidden');
-  $('practiceStatus').textContent='Đang nghe… Hãy đọc thoại. Đừng tắt mạng trong lúc luyện.';
+  $('practiceStatus').textContent='Đang khởi động nhận dạng và ghi âm…';
   beginRecognition();
+  try{
+   mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   if(window.MediaRecorder){
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+    mediaRecorder=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);
+    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{
+     if(recordedChunks.length){
+      const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+      if(practicePlaybackUrl)URL.revokeObjectURL(practicePlaybackUrl);
+      practicePlaybackUrl=URL.createObjectURL(blob);
+      $('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();$('practicePlayback').classList.remove('hidden');
+     }
+    };
+    mediaRecorder.start(250);
+   }
+   $('practiceStatus').textContent='Đang nghe và ghi âm. Khi kết thúc, bạn có thể nghe lại bản thu.';
+  }catch(e){
+   $('practiceStatus').textContent='Máy vẫn đang nhận dạng lời thoại nhưng không thể lưu bản thu để nghe lại: '+e.message;
+  }
  }catch(e){$('practiceStatus').textContent='Không mở được micro: '+e.message}
 };
 $('stopPractice').onclick=()=>{
  if(!recognizer)return;
  practiceStopping=true;practiceElapsed=Date.now()-practiceStarted;$('stopPractice').disabled=true;
  try{recognizer.stop()}catch(_){finishPractice()}
- // Không dừng luồng micro riêng: SpeechRecognition quản lý phiên thu âm.
- $('startPractice').disabled=false;$('practiceStatus').textContent='Đang hoàn tất nhận dạng và chấm điểm…';
+ if(mediaRecorder&&mediaRecorder.state!=='inactive'){try{mediaRecorder.stop()}catch(_){}}
+ if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
+ $('startPractice').disabled=false;$('practiceStatus').textContent='Đang hoàn tất nhận dạng, lưu bản thu và chấm điểm…';
 };
 // Tăng âm lượng phát lại bản thu bằng Web Audio (không thay đổi âm lượng micro lúc ghi).
 let practiceAudioContext=null,practiceGainNode=null,practiceMediaSource=null,practiceCompressor=null,practicePlaybackUrl=null;
