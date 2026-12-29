@@ -64,7 +64,6 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <p class="muted" id="practiceStatus">Cho phép trình duyệt truy cập micro khi được hỏi.</p>
 <audio id="practicePlayback" controls class="hidden" style="width:100%;margin-top:12px"></audio>
 </div>
-<div class="panel" id="practiceResult"><h2>✧ Kết quả luyện tập</h2><div class="grid"><div class="member"><div class="role">ĐỘ CHÍNH XÁC LỜI THOẠI</div><strong id="practiceAccuracy">Chờ luyện tập</strong><div class="muted" id="accuracyNote"></div></div><div class="member"><div class="role">TỐC ĐỘ ĐỌC</div><strong id="practicePace">—</strong><div class="muted" id="paceNote"></div></div><div class="member"><div class="role">THỜI LƯỢNG</div><strong id="practiceDuration">—</strong><div class="muted">Thời gian thu âm</div></div><div class="member"><div class="role">BIỂU CẢM GIỌNG NÓI</div><strong id="practiceEmotionScore">Chờ luyện tập</strong><div class="muted" id="practiceEmotionNote">Phân tích độ biến thiên âm lượng khi đọc.</div></div></div><h3 style="color:var(--gold)">Máy nhận diện được</h3><p id="practiceTranscript" style="line-height:1.8">Bản nhận diện lời thoại sẽ hiện ở đây sau khi bạn kết thúc ghi âm.</p><h3 style="color:var(--gold)">Góp ý luyện tập</h3><p class="muted" id="practiceFeedback"></p><p class="muted">Lưu ý: độ chính xác và tốc độ dựa trên bản chép lời AI; điểm biểu cảm chỉ là ước lượng âm lượng, không phải đánh giá cảm xúc chuyên sâu.</p></div>
 </section>
 <section id="applications" class="view hidden"><div class="panel"><h2>✧ Đơn ứng tuyển</h2><p class="muted">Đơn mới sẽ nằm ở mục Chờ duyệt. Khi Boss hoặc Phó Boss bấm Duyệt, tên sẽ tự chuyển vào danh sách thành viên.</p><div id="applicationList" class="empty">Đăng nhập quản trị để xem đơn ứng tuyển.</div></div></section>
 <section id="admin" class="view hidden"><div class="panel"><h2>☽ Điện quản trị</h2><div id="loginBox"><p class="muted">Boss và Phó Boss sử dụng chung một mật khẩu. Không cần email.</p><div class="field"><label>Mật khẩu quản trị</label><input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu chung"></div><button class="primary" id="login" style="width:100%">🔐 ĐĂNG NHẬP QUẢN TRỊ</button><p id="loginMessage" class="muted"></p></div><div id="controls" class="hidden"><div class="section-title"><p class="muted">Đã mở khóa quyền quản trị.</p><button id="logout" class="danger">Đăng xuất</button></div>
@@ -310,71 +309,30 @@ function showPracticeScript(){
 $('practiceGender').onchange=updatePracticeOptions;$('practiceGenre').onchange=updatePracticeOptions;$('practiceScript').onchange=showPracticeScript;
 $('newScript').onclick=()=>{const s=$('practiceScript');s.selectedIndex=(s.selectedIndex+1)%s.options.length;showPracticeScript()};
 $('copyScript').onclick=()=>navigator.clipboard?.writeText(activePractice.text).then(()=>$('practiceStatus').textContent='Đã sao chép thoại mẫu.').catch(()=>$('practiceStatus').textContent='Không sao chép được trên trình duyệt này.');
-function normalizeVoice(t){return String(t||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
-function scoreVoiceExpression(){
- const a=emotionLevels.filter(x=>x>0.008);
- if(a.length<8)return {score:null,note:'Chưa đủ dữ liệu âm lượng để phân tích biểu cảm.'};
- const mean=a.reduce((s,x)=>s+x,0)/a.length;
- const variance=a.reduce((s,x)=>s+(x-mean)**2,0)/a.length;
- const cv=Math.sqrt(variance)/Math.max(mean,0.001);
- const score=Math.max(35,Math.min(98,Math.round(45+cv*95)));
- const note=cv<0.18?'Âm lượng khá đều; thử nhấn nhá rõ hơn ở từ khóa và cuối câu.':cv<0.38?'Giọng có thay đổi nhịp mạnh nhẹ; hãy nhấn vào những câu quan trọng hơn.':'Âm lượng biến đổi rõ; chú ý giữ kiểm soát để cảm xúc không bị gằn hoặc hụt hơi.';
- return {score,note};
-}
-function showVoiceScore(transcript){
- voiceTranscript=String(transcript||'').trim();
- const expected=normalizeVoice(activePractice?.text||'').split(' ').filter(Boolean),actual=normalizeVoice(voiceTranscript).split(' ').filter(Boolean);
- const dp=Array(expected.length+1).fill(null).map(()=>Array(actual.length+1).fill(0));
- for(let i=1;i<=expected.length;i++)for(let j=1;j<=actual.length;j++)dp[i][j]=expected[i-1]===actual[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
- const matched=dp[expected.length][actual.length],score=expected.length?Math.round(matched/expected.length*100):0;
- const mins=Math.max(practiceElapsed/60000,1/60),pace=Math.round(actual.length/mins);
- const expression=scoreVoiceExpression();$('practiceEmotionScore').textContent=expression.score===null?'Chưa đủ dữ liệu':expression.score+'/100';$('practiceEmotionNote').textContent=expression.note+' (ước lượng từ độ biến thiên âm lượng, không xác định chính xác cảm xúc).';
- $('practiceResult').classList.remove('hidden');$('practiceAccuracy').textContent=score+'/100';
- $('practicePace').textContent=actual.length?pace+' từ/phút':'Chưa nhận diện';
- $('practiceDuration').textContent=Math.max(1,Math.round(practiceElapsed/1000))+' giây';
- $('practiceTranscript').textContent=voiceTranscript||'AI chưa nhận diện được lời thoại.';
- $('accuracyNote').textContent=actual.length?'Khớp đúng thứ tự '+matched+'/'+expected.length+' từ trong bài mẫu.':'Không có dữ liệu nhận diện.';
- $('paceNote').textContent=actual.length?'Tốc độ tính theo số từ AI nhận diện được và thời lượng bản ghi.':'Hãy thử lại, giữ micro gần và đọc rõ ràng.';
- $('practiceFeedback').textContent=!actual.length?'AI chưa nhận diện được lời thoại. Hãy kiểm tra âm thanh rồi thử lại.':score>=90?'Rất tốt! Hãy tiếp tục chú ý nhịp ngắt và biểu cảm.':score>=70?'Khá ổn! Thử đọc rõ các từ cuối câu và giữ nhịp đều hơn.':'Bản đọc còn thiếu hoặc sai một số từ so với bài mẫu. Hãy nghe lại bản thu và thử lần nữa.';
-}
 $('startPractice').onclick=async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Trình duyệt chưa hỗ trợ ghi âm. Hãy mở bằng Chrome mới nhất.');
   if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
-  recordedChunks=[];voiceTranscript='';$('practiceTranscript').textContent='Đang chờ AI nhận diện sau khi kết thúc thu âm…';practiceElapsed=0;emotionLevels=[];clearInterval(emotionTimer);
-  $('practiceResult').classList.add('hidden');$('practicePlayback').classList.add('hidden');
+  recordedChunks=[];practiceElapsed=0;$('practicePlayback').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
   mediaStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  try{emotionAudioContext=new (window.AudioContext||window.webkitAudioContext)();const src=emotionAudioContext.createMediaStreamSource(mediaStream);emotionAnalyser=emotionAudioContext.createAnalyser();emotionAnalyser.fftSize=1024;src.connect(emotionAnalyser);const samples=new Uint8Array(emotionAnalyser.fftSize);emotionTimer=setInterval(()=>{if(!emotionAnalyser)return;emotionAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}emotionLevels.push(Math.sqrt(sum/samples.length))},120)}catch(e){console.warn('Không phân tích được âm lượng:',e)}
   const mimeList=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
   const mime=mimeList.find(t=>MediaRecorder.isTypeSupported?.(t));
   mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime,audioBitsPerSecond:160000}):new MediaRecorder(mediaStream);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
-  mediaRecorder.onstop=async()=>{
+  mediaRecorder.onstop=()=>{
    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
    if(!blob.size){$('practiceStatus').textContent='Chưa lưu được bản thu. Bạn thử ghi lại nhé.';return}
    practicePlaybackUrl=URL.createObjectURL(blob);$('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();
    $('practicePlayback').classList.remove('hidden');$('practicePlayback').scrollIntoView({behavior:'smooth',block:'nearest'});
    $('practicePlayback').volume=1;$('practicePlayback').defaultPlaybackRate=1;$('practicePlayback').playbackRate=1;$('practicePlayback').preservesPitch=true;
-   $('practiceStatus').textContent='Đã giữ bản thu trên thiết bị. Đang gửi âm thanh để AI nhận diện và chấm điểm…';
-   try{
-    const form=new FormData();form.append('action','transcribe');form.append('script',activePractice?.text||'');
-    const ext=blob.type.includes('mp4')?'m4a':'webm';form.append('audio',blob,'voice-practice.'+ext);
-    const response=await fetch('https://ojsehhmqekcwhzrkeoow.supabase.co/functions/v1/nguyet-admin',{method:'POST',headers:{apikey:'sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se',Authorization:'Bearer sb_publishable_ya9bpxv06MqPe-11driTXQ_hapcL0se'},body:form});
-    const result=await response.json();if(!response.ok||result.error)throw new Error(result.error||'Không thể nhận diện bản ghi.');
-    showVoiceScore(result.text);$('practiceStatus').textContent='AI đã nhận diện xong! Bản thu vẫn nằm trên thiết bị, bạn có thể nghe lại bên dưới.';
-   }catch(error){
-    $('practiceResult').classList.remove('hidden');$('practiceTranscript').textContent='Chưa nhận diện được: '+error.message;
-    $('practiceAccuracy').textContent='—';$('practicePace').textContent='—';
-    $('accuracyNote').textContent='Không có kết quả chấm điểm.';$('paceNote').textContent='Hãy thử lại sau.';
-    $('practiceFeedback').textContent='Bản ghi vẫn được giữ trên thiết bị để bạn nghe lại.';
-    $('practiceStatus').textContent='AI chưa chấm được: '+error.message;
-   }
+   const seconds=Math.max(1,Math.round(practiceElapsed/1000));
+   $('practiceStatus').textContent='Đã lưu bản thu ('+seconds+' giây). Bạn có thể nghe lại ngay bên dưới.';
   };
   mediaRecorder.start(250);practiceStarted=Date.now();practiceIsRecording=true;
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
-  $('practiceStatus').textContent='Đang thu âm. Khi kết thúc, âm thanh sẽ được gửi lên máy chủ để AI nhận diện lời thoại.';
+  $('practiceStatus').textContent='Đang thu âm… Nhấn Kết thúc để lưu và nghe lại bản thu.';
  }catch(e){
   if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}
   $('startPractice').disabled=false;$('stopPractice').disabled=true;
@@ -384,8 +342,8 @@ $('startPractice').onclick=async()=>{
 };
 $('stopPractice').onclick=()=>{
  if(!mediaRecorder||mediaRecorder.state==='inactive')return;
- practiceElapsed=Date.now()-practiceStarted;$('stopPractice').disabled=true;clearInterval(emotionTimer);emotionTimer=null;if(emotionAudioContext){emotionAudioContext.close().catch(()=>{});emotionAudioContext=null;emotionAnalyser=null}
- $('practiceStatus').textContent='Đang lưu bản ghi và chấm điểm…';
+ practiceElapsed=Date.now()-practiceStarted;$('stopPractice').disabled=true;
+ $('practiceStatus').textContent='Đang lưu bản ghi…';
  practiceIsRecording=false;
  try{mediaRecorder.stop()}catch(e){$('practiceStatus').textContent='Lỗi khi lưu bản thu: '+e.message}
  if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
