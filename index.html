@@ -29,8 +29,10 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <div class="panel">
 <h2>🎙️ Luyện Thanh Âm · Voice Studio</h2>
 <p class="muted">Chọn vai diễn và cảm xúc, đọc thoại rồi thu âm. Bộ lọc micro sẽ giảm một phần tiếng ồn nền; sau khi kết thúc, bạn có thể nghe lại chính bản ghi của mình.</p>
-<div class="row">
-<div class="field"><label>Chọn thể loại truyện</label><select id="practiceGenre">
+<div style="margin:16px 0;padding:16px;border:1px solid #a77bc8;border-radius:16px;background:linear-gradient(135deg,#241431,#120c1d);box-shadow:0 0 18px #9b6ac833">
+<div style="font-size:13px;letter-spacing:1.5px;color:#f0d59c;font-weight:800;margin-bottom:8px">📚 THƯ VIỆN THOẠI TIỂU THUYẾT TRUNG QUỐC</div>
+<label for="practiceGenre" style="font-size:14px;color:#f4e6ff;font-weight:700">① CHỌN THỂ LOẠI TRUYỆN</label>
+<select id="practiceGenre" style="width:100%;padding:15px;margin:5px 0 8px;border:2px solid #bd91df;background:#100a19;font-size:15px">
 <option value="Tất cả">✧ Tất cả thoại luyện tập</option>
 <option value="Tiên hiệp · Kiếm hiệp">⚔️ Tiên hiệp · Kiếm hiệp</option>
 <option value="Cung đấu · Trọng sinh">👑 Cung đấu · Trọng sinh</option>
@@ -38,11 +40,14 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <option value="Huyền huyễn · Ma đạo">🌙 Huyền huyễn · Ma đạo</option>
 <option value="Trinh thám · Cổ phong">🔎 Trinh thám · Cổ phong</option>
 <option value="Ngược tâm · Bi kịch">💔 Ngược tâm · Bi kịch</option>
-</select></div>
-<div class="field"><label>Chọn giọng</label><select id="practiceGender"><option value="Nữ">VA nữ</option><option value="Nam">VA nam</option></select></div>
-<div class="field"><label>Chọn thoại</label><select id="practiceScript"></select></div>
+</select>
+<p class="muted" style="margin:4px 0 0">Chọn thể loại trước, danh sách thoại tương ứng sẽ tự thay đổi. Có thoại riêng cho VA nam và VA nữ.</p>
 </div>
-<p class="muted">Thư viện thoại sáng tác riêng, lấy cảm hứng từ các mô-típ tiểu thuyết Trung Quốc; không phải trích nguyên văn tác phẩm.</p>
+<div class="row">
+<div class="field"><label>② Chọn giọng</label><select id="practiceGender"><option value="Nữ">VA nữ</option><option value="Nam">VA nam</option></select></div>
+<div class="field"><label>③ Chọn thoại</label><select id="practiceScript"></select></div>
+</div>
+<p class="muted">Các đoạn luyện dài được biên soạn mới theo mô-típ và không khí của tiểu thuyết Trung Quốc; không chép nguyên văn chương truyện. Có tham khảo danh mục tác phẩm và trích dẫn ngắn từ các nguồn bên dưới.</p>
 <div class="member"><div class="role" id="practiceMood">CẢM XÚC</div><p id="practiceText" style="line-height:1.9;white-space:pre-wrap;color:#f4eaff"></p><div class="actions"><button id="newScript">↻ Đổi bài thoại</button><button id="copyScript">Sao chép thoại</button></div></div>
 <div class="actions"><button class="primary" id="startPractice">🎙 BẮT ĐẦU THU ÂM</button><button class="danger" id="stopPractice" disabled>■ KẾT THÚC</button></div>
 <p class="muted" id="practiceStatus">Cho phép trình duyệt truy cập micro khi được hỏi.</p>
