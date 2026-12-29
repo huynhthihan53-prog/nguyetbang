@@ -347,7 +347,7 @@ Object.entries(novelPractice).forEach(([genre,byGender])=>{
  });
 });
 
-let activePractice=null,mediaStream=null,mediaRecorder=null,recordedChunks=[],practiceStarted=0,practiceElapsed=0,practicePlaybackUrl=null,voiceTranscript='',practiceIsRecording=false,emotionLevels=[],emotionTimer=null,emotionAnalyser=null,emotionAudioContext=null;
+let activePractice=null,mediaStream=null,mediaRecorder=null,recordedChunks=[],practiceStarted=0,practiceElapsed=0,practicePlaybackUrl=null,practiceAudioContext=null,voiceTranscript='',practiceIsRecording=false,emotionLevels=[],emotionTimer=null,emotionAnalyser=null,emotionAudioContext=null;
 function updatePracticeOptions(){
  const gender=$('practiceGender').value,genre=$('practiceGenre').value;
  const list=genre==='Tất cả'?practiceScripts[gender]:novelPractice[genre][gender];
@@ -368,28 +368,61 @@ $('startPractice').onclick=async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Trình duyệt chưa hỗ trợ ghi âm. Hãy mở bằng Chrome mới nhất.');
   if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
+  if(practiceAudioContext){try{await practiceAudioContext.close()}catch(e){}practiceAudioContext=null}
   recordedChunks=[];practiceElapsed=0;$('practicePlayback').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
-  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{
+   channelCount:{ideal:1},sampleRate:{ideal:48000},
+   echoCancellation:false,noiseSuppression:true,autoGainControl:false
+  }});
+  let recordingStream=mediaStream;
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(AudioCtx){
+   try{
+    practiceAudioContext=new AudioCtx();
+    if(practiceAudioContext.state==='suspended')await practiceAudioContext.resume();
+    const source=practiceAudioContext.createMediaStreamSource(mediaStream);
+    const compressor=practiceAudioContext.createDynamicsCompressor();
+    compressor.threshold.value=-23;
+    compressor.knee.value=22;
+    compressor.ratio.value=3.5;
+    compressor.attack.value=0.008;
+    compressor.release.value=0.22;
+    const makeup=practiceAudioContext.createGain();
+    makeup.gain.value=1.45;
+    const destination=practiceAudioContext.createMediaStreamDestination();
+    source.connect(compressor);compressor.connect(makeup);makeup.connect(destination);
+    recordingStream=destination.stream;
+   }catch(audioError){
+    if(practiceAudioContext){try{await practiceAudioContext.close()}catch(e){}practiceAudioContext=null}
+    recordingStream=mediaStream;
+   }
+  }
   const mimeList=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
   const mime=mimeList.find(t=>MediaRecorder.isTypeSupported?.(t));
-  mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime,audioBitsPerSecond:160000}):new MediaRecorder(mediaStream);
+  mediaRecorder=mime?new MediaRecorder(recordingStream,{mimeType:mime,audioBitsPerSecond:160000}):new MediaRecorder(recordingStream);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
-  mediaRecorder.onstop=()=>{
+  mediaRecorder.onstop=async()=>{
    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
-   if(!blob.size){$('practiceStatus').textContent='Chưa lưu được bản thu. Bạn thử ghi lại nhé.';return}
-   practicePlaybackUrl=URL.createObjectURL(blob);$('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();
-   $('practicePlayback').classList.remove('hidden');$('practicePlayback').scrollIntoView({behavior:'smooth',block:'nearest'});
-   $('practicePlayback').volume=1;$('practicePlayback').defaultPlaybackRate=1;$('practicePlayback').playbackRate=1;$('practicePlayback').preservesPitch=true;
-   const seconds=Math.max(1,Math.round(practiceElapsed/1000));
-   $('practiceStatus').textContent='Đã lưu bản thu ('+seconds+' giây). Bạn có thể nghe lại ngay bên dưới.';
+   if(!blob.size){$('practiceStatus').textContent='Chưa lưu được bản thu. Bạn thử ghi lại nhé.'}
+   else{
+    practicePlaybackUrl=URL.createObjectURL(blob);$('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();
+    $('practicePlayback').classList.remove('hidden');$('practicePlayback').scrollIntoView({behavior:'smooth',block:'nearest'});
+    $('practicePlayback').volume=1;$('practicePlayback').defaultPlaybackRate=1;$('practicePlayback').playbackRate=1;$('practicePlayback').preservesPitch=true;
+    const seconds=Math.max(1,Math.round(practiceElapsed/1000));
+    $('practiceStatus').textContent='Đã lưu bản thu ('+seconds+' giây). Âm lượng đã được cân bằng để giọng đều hơn; bạn có thể nghe lại bên dưới.';
+   }
+   if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}
+   if(practiceAudioContext){try{await practiceAudioContext.close()}catch(e){}practiceAudioContext=null}
+   $('startPractice').disabled=false;$('stopPractice').disabled=true;
   };
   mediaRecorder.start(250);practiceStarted=Date.now();practiceIsRecording=true;
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
-  $('practiceStatus').textContent='Đang thu âm… Nhấn Kết thúc để lưu và nghe lại bản thu.';
+  $('practiceStatus').textContent='Đang thu âm… Micro đã tắt tự động chỉnh âm lượng và bật cân bằng giọng. Nhấn Kết thúc để lưu bản thu.';
  }catch(e){
   if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}
+  if(practiceAudioContext){try{await practiceAudioContext.close()}catch(x){}practiceAudioContext=null}
   $('startPractice').disabled=false;$('stopPractice').disabled=true;
   const msg=e.name==='NotAllowedError'||e.name==='PermissionDeniedError'?'Bạn chưa cấp quyền micro. Hãy cho phép Microphone trong cài đặt trang web rồi thử lại.':e.name==='NotFoundError'?'Không tìm thấy micro trên thiết bị.':e.name==='NotReadableError'?'Micro đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đang dùng micro rồi thử lại.':e.message;
   $('practiceStatus').textContent='Không thể bắt đầu ghi âm: '+msg;
@@ -401,9 +434,7 @@ $('stopPractice').onclick=()=>{
  $('practiceStatus').textContent='Đang lưu bản ghi…';
  practiceIsRecording=false;
  try{mediaRecorder.stop()}catch(e){$('practiceStatus').textContent='Lỗi khi lưu bản thu: '+e.message}
- if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
- $('startPractice').disabled=false;
-};
+}; 
 $('practicePlayback').addEventListener('error',()=>{$('practiceStatus').textContent='Bản thu không phát được. Hãy ghi lại bằng Chrome mới nhất nhé.'});
 updatePracticeOptions();
 
