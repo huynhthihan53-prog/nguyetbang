@@ -40,8 +40,14 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <option value="Huyền huyễn · Ma đạo">🌙 Huyền huyễn · Ma đạo</option>
 <option value="Trinh thám · Cổ phong">🔎 Trinh thám · Cổ phong</option>
 <option value="Ngược tâm · Bi kịch">💔 Ngược tâm · Bi kịch</option>
+<option value="Ngôn tình hiện đại">🏙️ Ngôn tình hiện đại</option>
+<option value="BoyLove · Đam mỹ">💙 BoyLove · Đam mỹ</option>
+<option value="GirlLove · Bách hợp">💗 GirlLove · Bách hợp</option>
+<option value="Thanh xuân · Vườn trường">🎓 Thanh xuân · Vườn trường</option>
+<option value="Tổng tài · Đô thị">🏢 Tổng tài · Đô thị</option>
+<option value="Xuyên sách · Hệ thống">📖 Xuyên sách · Hệ thống</option>
 </select>
-<p class="muted" style="margin:4px 0 0">Chọn thể loại trước, danh sách thoại tương ứng sẽ tự thay đổi. Có thoại riêng cho VA nam và VA nữ.</p>
+<p class="muted" style="margin:4px 0 0">Kho tổng: 50 thoại VA nữ + 50 thoại VA nam. Chọn thể loại để lọc thoại theo truyện: ngôn tình, BL, GL, hiện đại, cổ trang...</p>
 </div>
 <div class="row">
 <div class="field"><label>② Chọn giọng</label><select id="practiceGender"><option value="Nữ">VA nữ</option><option value="Nam">VA nam</option></select></div>
@@ -223,6 +229,60 @@ const novelPractice={
   "Nam":[
    {mood:"ĐẠI LÝ TỰ · NGHIÊM MINH",text:"Vật chứng đã đủ, lời khai cũng đã đối chiếu. Ngươi có thể tiếp tục im lặng, nhưng sự thật sẽ không vì thế mà biến mất. Truyền lệnh, niêm phong phủ đệ, không để bất kỳ ai rời khỏi đây."},
    {mood:"MƯU SĨ · ĐIỀM TĨNH",text:"Một lời khai có thể giả, hai lời khai có thể thông đồng, nhưng dấu chân ngoài cửa thì không biết nói dối. Hãy kiểm tra lại sân sau. Ta tin hung thủ vẫn chưa kịp xóa sạch mọi dấu vết."}
+  ]},
+ "Ngôn tình hiện đại":{
+  "Nữ":[
+   {mood:"HIỆN ĐẠI · TAN CA",text:"Anh lại đến đón em à? Em đã nói hôm nay phải tăng ca rồi mà. Nhưng... cảm ơn anh. Thật ra mỗi lần bước ra khỏi công ty và nhìn thấy anh đứng chờ dưới ánh đèn, em đều cảm thấy một ngày mệt mỏi cũng đáng giá."},
+   {mood:"HIỆN ĐẠI · DỨT KHOÁT",text:"Em không cần một lời xin lỗi chỉ để mọi chuyện quay về như cũ. Em đã tự mình đi qua những ngày khó khăn nhất rồi. Lần này, em chọn bản thân mình, và mong anh đừng tìm cách thay đổi quyết định ấy."}
+  ],
+  "Nam":[
+   {mood:"HIỆN ĐẠI · ÔN NHU",text:"Tan làm rồi, xuống đây đi. Anh mua món em thích, còn mang theo áo khoác vì tối nay trời trở lạnh. Em không cần phải cố tỏ ra mạnh mẽ trước mặt anh. Mệt thì cứ dựa vào anh một lúc."},
+   {mood:"HIỆN ĐẠI · LẠNH LÙNG",text:"Tôi không có thói quen giải thích chuyện riêng với người ngoài. Nhưng nếu cô muốn biết, tôi chưa từng xem cuộc hôn nhân này là một bản hợp đồng. Chỉ là tôi không biết phải nói thế nào để cô tin."}
+  ]},
+ "BoyLove · Đam mỹ":{
+  "Nữ":[
+   {mood:"BL · NGƯỜI BẠN QUAN SÁT",text:"Hai người cứ nghĩ mình giấu giỏi lắm sao? Mỗi lần cậu ấy bước vào phòng, ánh mắt cậu đều tự động tìm đến. Nếu đã thích nhau đến vậy, đừng để những hiểu lầm nhỏ khiến cả hai bỏ lỡ nhau."},
+   {mood:"BL · BÍ MẬT",text:"Tớ biết chuyện này không dễ nói ra. Nhưng cậu không cần phải giải thích với tất cả mọi người ngay hôm nay. Chỉ cần nhớ rằng tình cảm chân thành không có gì đáng xấu hổ, và cậu xứng đáng được hạnh phúc."}
+  ],
+  "Nam":[
+   {mood:"BL · THẦM MẾN",text:"Tôi đã thử không quan tâm đến cậu, thử đi con đường khác, thử giả vờ rằng chúng ta chỉ là bạn. Nhưng mỗi lần có chuyện vui, người đầu tiên tôi muốn kể vẫn là cậu. Có lẽ tôi không giả vờ nổi nữa."},
+   {mood:"BL · TỎ TÌNH",text:"Nếu cậu thấy khó xử, tôi có thể chờ. Tôi không cần cậu trả lời ngay, cũng không muốn dùng tình cảm của mình khiến cậu áp lực. Tôi chỉ muốn cậu biết, từ rất lâu rồi, người tôi muốn ở cạnh vẫn luôn là cậu."}
+  ]},
+ "GirlLove · Bách hợp":{
+  "Nữ":[
+   {mood:"GL · RUNG ĐỘNG",text:"Mỗi lần cậu nắm tay tớ, tớ đều giả vờ như chẳng có gì đặc biệt. Nhưng khi cậu buông ra, tớ lại thấy bàn tay mình trống trải đến lạ. Có lẽ tớ đã thích cậu nhiều hơn những gì tớ dám thừa nhận."},
+   {mood:"GL · CHÂN THÀNH",text:"Tớ không muốn cậu phải lựa chọn giữa việc sống thật với lòng mình và làm vừa lòng người khác. Nếu cậu cần thời gian, tớ sẽ đợi. Tớ chỉ mong một ngày nào đó, chúng ta có thể nắm tay nhau mà không phải sợ hãi."}
+  ],
+  "Nam":[
+   {mood:"GL · NGƯỜI BẠN ỦNG HỘ",text:"Hai cậu đã đi cùng nhau qua nhiều chuyện như vậy, đừng vì lời bàn tán của người khác mà nghi ngờ tình cảm của mình. Hạnh phúc không có một khuôn mẫu duy nhất. Hãy cứ trân trọng người khiến cậu muốn trở thành phiên bản tốt hơn."},
+   {mood:"GL · TÂM SỰ",text:"Tớ nhận ra cậu luôn cười khi ở cạnh cô ấy. Ánh mắt ấy khác hẳn lúc cậu nói về những chuyện khác. Nếu đó là người khiến cậu thấy bình yên, đừng dễ dàng buông tay chỉ vì sợ người khác không hiểu."}
+  ]},
+ "Thanh xuân · Vườn trường":{
+  "Nữ":[
+   {mood:"VƯỜN TRƯỜNG · NGẠI NGÙNG",text:"Cậu... cậu có thể đi chậm một chút không? Tớ biết nhà chúng ta cùng hướng, nhưng hôm nay tớ muốn đi cùng cậu lâu hơn một chút. À, đừng hiểu lầm! Tớ chỉ có chuyện bài tập muốn hỏi thôi."},
+   {mood:"THANH XUÂN · LƯU LUYẾN",text:"Ngày mai chúng ta tốt nghiệp rồi. Tớ đã nghĩ mình sẽ vui lắm, vậy mà khi nhìn lớp học trống không, tớ lại chẳng muốn rời đi. Nếu sau này gặp lại, cậu có còn nhận ra tớ không?"}
+  ],
+  "Nam":[
+   {mood:"VƯỜN TRƯỜNG · TINH NGHỊCH",text:"Này, cậu lại quên mang ô à? Đứng sát vào đây. Đừng có nói là không cần, tớ không muốn ngày mai lớp trưởng lại nghỉ học vì cảm lạnh đâu."},
+   {mood:"THANH XUÂN · TỎ TÌNH",text:"Tớ đã định đợi đến lễ tốt nghiệp mới nói, nhưng sợ khi ấy mọi người giải tán mất. Tớ thích cậu. Không phải vì một khoảnh khắc nhất thời, mà là từ rất nhiều ngày bình thường có cậu ở cạnh."}
+  ]},
+ "Tổng tài · Đô thị":{
+  "Nữ":[
+   {mood:"TỔNG TÀI · ĐỐI ĐẦU",text:"Giám đốc Lục, tôi đến đây để bàn công việc, không phải để nghe anh quyết định thay cuộc đời tôi. Nếu bản hợp đồng này không có lợi cho cả hai bên, tôi xin phép dừng hợp tác."},
+   {mood:"ĐÔ THỊ · KIÊU HÃNH",text:"Tôi từng nghĩ chỉ cần cố gắng đủ nhiều thì sẽ được công nhận. Nhưng bây giờ tôi hiểu, giá trị của mình không nằm trong lời đánh giá của bất kỳ ai. Tôi sẽ tự tạo ra con đường riêng."}
+  ],
+  "Nam":[
+   {mood:"TỔNG TÀI · ÁP CHẾ",text:"Cuộc họp kết thúc tại đây. Dự án này do cô phụ trách, tôi sẽ không can thiệp vào quyết định chuyên môn. Nhưng nếu có ai gây khó dễ cho cô, cứ nói thẳng với tôi."},
+   {mood:"ĐÔ THỊ · CHIỀU CHUỘNG",text:"Em muốn ăn gì thì chọn đi. Hôm nay không cần nghĩ đến công việc, cũng không cần lo ngày mai. Anh chỉ muốn dành trọn buổi tối này để nghe em kể những chuyện vụn vặt."}
+  ]},
+ "Xuyên sách · Hệ thống":{
+  "Nữ":[
+   {mood:"XUYÊN SÁCH · HOẢNG HỐT",text:"Khoan đã! Đây chẳng phải tình tiết trong cuốn tiểu thuyết mình vừa đọc sao? Nếu ta nhớ không nhầm, ba ngày nữa nữ phụ sẽ bị vu oan. Không được, lần này ta nhất định phải tránh xa cốt truyện!" },
+   {mood:"HỆ THỐNG · LÉM LỈNH",text:"Nhiệm vụ thất bại thì bị trừ điểm à? Hệ thống, ngươi có thể đổi hình phạt khác được không? Ta vừa mới xuyên đến đây, ngay cả đường về còn chưa tìm được, lấy đâu ra thời gian cứu cả thế giới chứ!"}
+  ],
+  "Nam":[
+   {mood:"XUYÊN SÁCH · TỈNH TÁO",text:"Ta biết đây là thế giới trong sách, cũng biết kết cục ban đầu của mình chẳng tốt đẹp gì. Nhưng nếu đã có cơ hội viết lại, ta sẽ không đi theo con đường cũ. Từ hôm nay, số phận do ta quyết định."},
+   {mood:"HỆ THỐNG · BÌNH TĨNH",text:"Nhiệm vụ chính tuyến có thể thay đổi, nhưng ta không định hy sinh người vô tội để đổi lấy phần thưởng. Nếu hệ thống không chấp nhận lựa chọn này, vậy cứ thu hồi mọi quyền lợi của ta đi."}
   ]},
  "Ngược tâm · Bi kịch":{
   "Nữ":[
