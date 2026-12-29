@@ -119,28 +119,13 @@ $('startPractice').onclick=async()=>{
   $('practicePlaybackPanel').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
+  // Dùng trực tiếp micro để tương thích tốt hơn với Chrome/Android.
   mediaStream=await navigator.mediaDevices.getUserMedia({audio:{
-   channelCount:{ideal:1},sampleRate:{ideal:48000},
-   echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true}
+   echoCancellation:true,noiseSuppression:true,autoGainControl:false
   }});
-  // Lọc dải trầm/rít và nén nhẹ để giọng nói rõ, đều hơn khi nghe lại.
-  let recordStream=mediaStream;
-  let recordAudioContext=null;
-  if(window.AudioContext){
-   try{
-    recordAudioContext=new AudioContext();
-    const source=recordAudioContext.createMediaStreamSource(mediaStream);
-    const highpass=recordAudioContext.createBiquadFilter();highpass.type='highpass';highpass.frequency.value=105;highpass.Q.value=0.7;
-    const lowpass=recordAudioContext.createBiquadFilter();lowpass.type='lowpass';lowpass.frequency.value=8500;lowpass.Q.value=0.7;
-    const compressor=recordAudioContext.createDynamicsCompressor();compressor.threshold.value=-30;compressor.knee.value=18;compressor.ratio.value=3.5;compressor.attack.value=0.008;compressor.release.value=0.22;
-    const destination=recordAudioContext.createMediaStreamDestination();
-    source.connect(highpass);highpass.connect(lowpass);lowpass.connect(compressor);compressor.connect(destination);
-    recordStream=destination.stream;
-    await recordAudioContext.resume();
-   }catch(e){console.warn('Không bật được bộ lọc giọng:',e);recordStream=mediaStream}
-  }
-  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-  mediaRecorder=new MediaRecorder(recordStream,mime?{mimeType:mime}:undefined);
+  const mimeList=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mime=mimeList.find(t=>MediaRecorder.isTypeSupported?.(t));
+  mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime}):new MediaRecorder(mediaStream);
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
   mediaRecorder.onstop=()=>{
    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
@@ -156,7 +141,12 @@ $('startPractice').onclick=async()=>{
   mediaRecorder.start(250);practiceStarted=Date.now();
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
   $('practiceStatus').textContent='Đang thu giọng nói với lọc ồn…';
- }catch(e){$('practiceStatus').textContent='Không thể bắt đầu ghi âm: '+e.message}
+ }catch(e){
+  if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}
+  $('startPractice').disabled=false;$('stopPractice').disabled=true;
+  const msg=e.name==='NotAllowedError'||e.name==='PermissionDeniedError'?'Bạn chưa cấp quyền micro. Hãy cho phép Microphone trong cài đặt trang web rồi thử lại.':e.name==='NotFoundError'?'Không tìm thấy micro trên thiết bị.':e.name==='NotReadableError'?'Micro đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đang dùng micro rồi thử lại.':e.message;
+  $('practiceStatus').textContent='Không thể bắt đầu ghi âm: '+msg;
+ }
 };
 $('stopPractice').onclick=()=>{
  if(!mediaRecorder||mediaRecorder.state==='inactive')return;
