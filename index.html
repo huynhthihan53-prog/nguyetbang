@@ -116,7 +116,7 @@ $('startPractice').onclick=async()=>{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Trình duyệt chưa hỗ trợ ghi âm. Hãy mở bằng Chrome mới nhất.');
   if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
   recordedChunks=[];
-  $('practicePlaybackPanel').classList.add('hidden');
+  $('practicePlayback').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
   // Dùng trực tiếp micro để tương thích tốt hơn với Chrome/Android.
