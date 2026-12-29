@@ -450,8 +450,8 @@ function renderActivityProfiles(d){
   const ms=subs.filter(x=>String(x.member_name).toLocaleLowerCase('vi')===String(m.name).toLocaleLowerCase('vi'));
   const mb=badges.filter(x=>x.member_id===m.id);
   const latest=[...ml.map(x=>({at:x.created_at||x.practiced_at,label:'Luyện tập: '+x.practice_type})),...ms.map(x=>({at:x.created_at,label:'Gửi bài thử thách voice'})),...mb.map(x=>({at:x.awarded_at,label:'Nhận huy hiệu: '+x.badge_name}))].filter(x=>x.at).sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,3);
-  const summary='Vai trò: '+(rolesFor(m.title).join(' · ')||'Thành viên')+'\\nNgày tham gia: '+(m.created_at?new Date(m.created_at).toLocaleDateString('vi-VN'):'Chưa rõ')+'\\nLần luyện tập: '+ml.length+' · Bài thử thách đã gửi: '+ms.length+' · Huy hiệu: '+mb.length;
-  return communityCard('👤 '+m.name,summary+(latest.length?'\\n\\nHoạt động gần đây:\\n'+latest.map(a=>'• '+a.label+' · '+new Date(a.at).toLocaleDateString('vi-VN')).join('\\n'):'\\n\\nChưa ghi nhận hoạt động.'),'Hồ sơ nội bộ');
+  const summary='Vai trò: '+(rolesFor(m.title).join(' · ')||'Thành viên')+'\nNgày tham gia: '+(m.created_at?new Date(m.created_at).toLocaleDateString('vi-VN'):'Chưa rõ')+'\nLần luyện tập: '+ml.length+' · Bài thử thách đã gửi: '+ms.length+' · Huy hiệu: '+mb.length;
+  return communityCard('👤 '+m.name,summary+(latest.length?'\n\nHoạt động gần đây:\n'+latest.map(a=>'• '+a.label+' · '+new Date(a.at).toLocaleDateString('vi-VN')).join('\n'):'\n\nChưa ghi nhận hoạt động.'),'Hồ sơ nội bộ');
  }).join(''):'<div class="empty">Chưa có thành viên.</div>';
 }
 async function loadPrivateCommunity(){
