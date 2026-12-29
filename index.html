@@ -133,10 +133,10 @@ $('startPractice').onclick=async()=>{
    practicePlaybackUrl=URL.createObjectURL(blob);
    $('practicePlayback').src=practicePlaybackUrl;
    $('practicePlayback').load();
-   $('practicePlaybackPanel').classList.remove('hidden');
-   $('practicePlaybackPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+   $('practicePlayback').classList.remove('hidden');
+   $('practicePlayback').scrollIntoView({behavior:'smooth',block:'nearest'});
    $('practiceStatus').textContent='Đã lưu bản thu! Bấm nút phát bên dưới để nghe lại giọng của bạn.';
-   $('recordDuration').textContent=Math.max(1,Math.round(practiceElapsed/1000))+' giây';
+   
   };
   mediaRecorder.start(250);practiceStarted=Date.now();
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
