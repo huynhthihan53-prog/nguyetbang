@@ -139,9 +139,9 @@ $('startPractice').onclick=async()=>{
  if(!SR){$('practiceStatus').textContent='Trình duyệt chưa hỗ trợ nhận diện. Hãy mở bằng Google Chrome mới nhất và bật mạng.';return}
  try{
   practiceStopping=false;practiceRecognitionFailed=false;practiceAllFinal='';practiceSessionFinal='';practiceTranscript='';
-  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  // SpeechRecognition tự quản lý micro; không mở MediaRecorder song song vì Android Chrome có thể báo audio-capture.
   recordedChunks=[];
-  if(window.MediaRecorder){mediaRecorder=new MediaRecorder(mediaStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{if(recordedChunks.length){const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(practicePlaybackUrl)URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=URL.createObjectURL(blob);$('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();$('practicePlayback').classList.remove('hidden')}};mediaRecorder.start()}
+  $('practicePlayback').classList.add('hidden');
   const beginRecognition=()=>{
    if(practiceStopping)return;
    recognizer=new SR();recognizer.lang='vi-VN';recognizer.continuous=true;recognizer.interimResults=true;practiceSessionFinal='';
@@ -176,8 +176,7 @@ $('stopPractice').onclick=()=>{
  if(!recognizer)return;
  practiceStopping=true;practiceElapsed=Date.now()-practiceStarted;$('stopPractice').disabled=true;
  try{recognizer.stop()}catch(_){finishPractice()}
- if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
- if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
+ // Không dừng luồng micro riêng: SpeechRecognition quản lý phiên thu âm.
  $('startPractice').disabled=false;$('practiceStatus').textContent='Đang hoàn tất nhận dạng và chấm điểm…';
 };
 // Tăng âm lượng phát lại bản thu bằng Web Audio (không thay đổi âm lượng micro lúc ghi).
