@@ -141,21 +141,21 @@ $('startPractice').onclick=async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Trình duyệt chưa hỗ trợ ghi âm. Hãy mở bằng Chrome mới nhất.');
   if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
-  recordedChunks=[];voiceTranscript='';practiceElapsed=0;emotionLevels=[];clearInterval(emotionTimer);
+  recordedChunks=[];voiceTranscript='';window.__voiceRecognitionFinished=false;$('practiceTranscript').textContent='Đang chờ nhận diện giọng nói…';practiceElapsed=0;emotionLevels=[];clearInterval(emotionTimer);
   $('practiceResult').classList.add('hidden');$('practicePlayback').classList.add('hidden');
   $('practicePlayback').removeAttribute('src');$('practicePlayback').load();
   if(practicePlaybackUrl){URL.revokeObjectURL(practicePlaybackUrl);practicePlaybackUrl=null}
   mediaStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   try{emotionAudioContext=new (window.AudioContext||window.webkitAudioContext)();const src=emotionAudioContext.createMediaStreamSource(mediaStream);emotionAnalyser=emotionAudioContext.createAnalyser();emotionAnalyser.fftSize=1024;src.connect(emotionAnalyser);const samples=new Uint8Array(emotionAnalyser.fftSize);emotionTimer=setInterval(()=>{if(!emotionAnalyser)return;emotionAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}emotionLevels.push(Math.sqrt(sum/samples.length))},120)}catch(e){console.warn('Không phân tích được âm lượng:',e)}
-  const mimeList=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mimeList=['audio/webm;codecs=opus','audio/mp4','audio/webm'];
   const mime=mimeList.find(t=>MediaRecorder.isTypeSupported?.(t));
   mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime,audioBitsPerSecond:160000}):new MediaRecorder(mediaStream);
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
    voiceRecognition=new SR();voiceRecognition.lang='vi-VN';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;
-   voiceRecognition.onresult=e=>{let fresh='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)fresh+=' '+part;}if(fresh.trim())voiceTranscript=(voiceTranscript+' '+fresh).trim()};
+   voiceRecognition.onresult=e=>{let fresh='',preview='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)fresh+=' '+part;else preview+=' '+part;}if(fresh.trim())voiceTranscript=(voiceTranscript+' '+fresh).trim();$('practiceTranscript').textContent=(voiceTranscript+(preview?' '+preview:'' )).trim()||'Đang nghe giọng nói…'};
    voiceRecognition.onerror=e=>{console.warn('Nhận diện giọng nói:',e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed')$('practiceStatus').textContent='Micro đã thu âm, nhưng trình duyệt chặn nhận diện giọng nói. Hãy mở bằng Google Chrome và cho phép Microphone.';else if(e.error==='network')$('practiceStatus').textContent='Đang thu âm; dịch vụ nhận diện cần kết nối mạng ổn định.'};
-   voiceRecognition.onend=()=>{if(practiceIsRecording&&mediaRecorder&&mediaRecorder.state==='recording'){clearTimeout(recognitionRestartTimer);recognitionRestartTimer=setTimeout(()=>{try{voiceRecognition.start()}catch(e){console.warn('Không thể khởi động lại nhận diện:',e)}},350)}};
+   voiceRecognition.onend=()=>{if(practiceIsRecording&&mediaRecorder&&mediaRecorder.state==='recording'){clearTimeout(recognitionRestartTimer);recognitionRestartTimer=setTimeout(()=>{try{voiceRecognition.start()}catch(e){console.warn('Không thể khởi động lại nhận diện:',e)}},700)}else{window.__voiceRecognitionFinished=true}};
    try{voiceRecognition.start()}catch(e){console.warn(e)}
   }
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
@@ -164,9 +164,9 @@ $('startPractice').onclick=async()=>{
    if(!blob.size){$('practiceStatus').textContent='Chưa lưu được bản thu. Bạn thử ghi lại nhé.';return}
    practicePlaybackUrl=URL.createObjectURL(blob);$('practicePlayback').src=practicePlaybackUrl;$('practicePlayback').load();
    $('practicePlayback').classList.remove('hidden');$('practicePlayback').scrollIntoView({behavior:'smooth',block:'nearest'});
-   $('practicePlayback').volume=1;
+   $('practicePlayback').volume=1;$('practicePlayback').defaultPlaybackRate=1;$('practicePlayback').playbackRate=1;$('practicePlayback').preservesPitch=true;
    $('practiceStatus').textContent='Đã lưu bản thu! Bấm phát để nghe lại giọng của bạn.';
-   setTimeout(showVoiceScore,900);
+   setTimeout(showVoiceScore,1800);
   };
   mediaRecorder.start(250);practiceStarted=Date.now();practiceIsRecording=true;
   $('startPractice').disabled=true;$('stopPractice').disabled=false;
