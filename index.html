@@ -30,9 +30,19 @@ main{width:min(1000px,93%);margin:auto;position:relative}.panel{background:linea
 <h2>🎙️ Luyện Thanh Âm · Voice Studio</h2>
 <p class="muted">Chọn vai diễn và cảm xúc, đọc thoại rồi thu âm. Bộ lọc micro sẽ giảm một phần tiếng ồn nền; sau khi kết thúc, bạn có thể nghe lại chính bản ghi của mình.</p>
 <div class="row">
+<div class="field"><label>Chọn thể loại truyện</label><select id="practiceGenre">
+<option value="Tất cả">✧ Tất cả thoại luyện tập</option>
+<option value="Tiên hiệp · Kiếm hiệp">⚔️ Tiên hiệp · Kiếm hiệp</option>
+<option value="Cung đấu · Trọng sinh">👑 Cung đấu · Trọng sinh</option>
+<option value="Ngôn tình cổ đại">🌸 Ngôn tình cổ đại</option>
+<option value="Huyền huyễn · Ma đạo">🌙 Huyền huyễn · Ma đạo</option>
+<option value="Trinh thám · Cổ phong">🔎 Trinh thám · Cổ phong</option>
+<option value="Ngược tâm · Bi kịch">💔 Ngược tâm · Bi kịch</option>
+</select></div>
 <div class="field"><label>Chọn giọng</label><select id="practiceGender"><option value="Nữ">VA nữ</option><option value="Nam">VA nam</option></select></div>
-<div class="field"><label>Chọn thử thách</label><select id="practiceScript"></select></div>
+<div class="field"><label>Chọn thoại</label><select id="practiceScript"></select></div>
 </div>
+<p class="muted">Thư viện thoại sáng tác riêng, lấy cảm hứng từ các mô-típ tiểu thuyết Trung Quốc; không phải trích nguyên văn tác phẩm.</p>
 <div class="member"><div class="role" id="practiceMood">CẢM XÚC</div><p id="practiceText" style="line-height:1.9;white-space:pre-wrap;color:#f4eaff"></p><div class="actions"><button id="newScript">↻ Đổi bài thoại</button><button id="copyScript">Sao chép thoại</button></div></div>
 <div class="actions"><button class="primary" id="startPractice">🎙 BẮT ĐẦU THU ÂM</button><button class="danger" id="stopPractice" disabled>■ KẾT THÚC</button></div>
 <p class="muted" id="practiceStatus">Cho phép trình duyệt truy cập micro khi được hỏi.</p>
@@ -105,10 +115,76 @@ const practiceScripts={
 {mood:"KIÊN ĐỊNH · QUYẾT TÂM",text:"Ta đã chọn con đường này thì sẽ đi đến cùng. Có thể phía trước là thất bại, có thể chẳng một ai đứng về phía ta, nhưng ta không thể quay đầu. Một khi đã hứa bảo vệ họ, ta nhất định sẽ giữ lời."},
 {mood:"THÌ THẦM · TÂM TÌNH",text:"Nàng ngủ rồi sao? Ta chỉ muốn nói vài câu thôi. Hôm nay nhìn thấy nàng cười, ta bỗng thấy những ngày tháng vất vả trước đây cũng chẳng còn đáng kể. Có lẽ ta đã quen với việc có nàng ở bên cạnh mất rồi."}
 ]};
+const novelPractice={
+ "Tiên hiệp · Kiếm hiệp":{
+  "Nữ":[
+   {mood:"TIÊN HIỆP · LẠNH NHẠT",text:"Tiên lộ vốn vô tình, ta đã bước lên con đường này thì không còn chỗ để quay đầu. Chư vị muốn đoạt linh kiếm, cứ việc đến lấy. Nhưng trước khi chạm vào nó, hãy tự hỏi bản thân có đủ bản lĩnh chịu hậu quả hay không."},
+   {mood:"KIẾM HIỆP · HIÊN NGANG",text:"Một thanh kiếm có thể chém đứt xiềng xích, nhưng không thể chém đứt ân nghĩa. Hôm nay ta đứng ở đây không vì môn phái, cũng chẳng vì danh tiếng. Ta chỉ muốn bảo vệ người mà ta đã hứa sẽ bảo vệ."}
+  ],
+  "Nam":[
+   {mood:"TIÊN TÔN · UY NGHIÊM",text:"Quỳ xuống! Ba trăm năm trước ta đã phong ấn ma vực, hôm nay tuyệt đối không để các ngươi mở lại cánh cửa ấy. Nếu thiên đạo trách phạt, một mình ta gánh chịu."},
+   {mood:"KIẾM KHÁCH · TRẦM TĨNH",text:"Kiếm trong tay ta không hỏi thiện ác, chỉ hỏi lòng người có ngay thẳng hay không. Ngươi muốn vượt qua, vậy hãy bước tới. Ta sẽ không nhường đường, nhưng cũng không ra tay với kẻ vô tội."}
+  ]},
+ "Cung đấu · Trọng sinh":{
+  "Nữ":[
+   {mood:"CUNG ĐẤU · NHẪN NHỊN",text:"Nương nương cứ yên tâm, thần thiếp đã nhớ rõ từng lời người dạy. Trong cung này, kẻ nóng vội thường là kẻ thua trước. Thần thiếp có thể chờ, chờ đến ngày mọi món nợ đều được tính sổ."},
+   {mood:"TRỌNG SINH · QUYẾT TUYỆT",text:"Kiếp trước ta đã tin lầm người, đổi lại là cả gia tộc tan nát. Kiếp này, ta sẽ không cầu xin tình yêu hay lòng thương hại nữa. Những gì thuộc về ta, ta sẽ tự tay lấy lại."}
+  ],
+  "Nam":[
+   {mood:"ĐẾ VƯƠNG · LẠNH LÙNG",text:"Hậu cung không được phép can dự triều chính. Trẫm không muốn nghe thêm lời biện hộ. Kẻ nào mượn danh hoàng quyền để hãm hại trung thần, trẫm tuyệt đối không dung thứ."},
+   {mood:"TRỌNG SINH · DAY DỨT",text:"Nếu thật sự có thể quay lại ngày ấy, ta sẽ không để nàng một mình bước qua cánh cửa kia. Đáng tiếc, thời gian không thể quay đầu, còn lời hối hận của ta chẳng thể đổi lấy một lần gặp lại."}
+  ]},
+ "Ngôn tình cổ đại":{
+  "Nữ":[
+   {mood:"CỔ ĐẠI · DỊU DÀNG",text:"Ta không cần chàng hứa hẹn phú quý, chỉ mong những ngày bình thường sau này, khi quay đầu lại vẫn có thể nhìn thấy chàng. Nếu đường đời quá xa, chúng ta cứ đi chậm một chút, được không?"},
+   {mood:"CỔ ĐẠI · E THẸN",text:"Công tử đừng trêu ta nữa... Ta vốn đã chẳng biết phải đáp lời thế nào. Chỉ là mỗi lần nghe tiếng bước chân của người ngoài hiên, lòng ta lại bất giác mong người ấy chính là công tử."}
+  ],
+  "Nam":[
+   {mood:"CỔ ĐẠI · ÔN NHU",text:"Nàng không cần phải trở nên mạnh mẽ trước mặt ta. Nếu mệt thì cứ nghỉ ngơi, nếu buồn thì cứ khóc. Ta không dám hứa đời này không có sóng gió, nhưng ta hứa sẽ không để nàng một mình."},
+   {mood:"CỔ ĐẠI · THÂM TÌNH",text:"Ta từng nghĩ giang sơn rộng lớn, nơi nào cũng có thể là nhà. Đến khi gặp nàng mới hiểu, hóa ra điều ta tìm kiếm bấy lâu chỉ là một người khiến ta muốn trở về."}
+  ]},
+ "Huyền huyễn · Ma đạo":{
+  "Nữ":[
+   {mood:"MA TÔN · CUỒNG NGẠO",text:"Chính đạo hay ma đạo, với ta có gì khác biệt? Kẻ cầm kiếm tự xưng chính nghĩa, kẻ mang ma danh bị xem là tội đồ. Ta không cần thế gian phán xét, chỉ cần không thẹn với lựa chọn của mình."},
+   {mood:"HỒN LINH · AI OÁN",text:"Trăng đã lên ba lần, lời hẹn năm xưa vẫn chưa được thực hiện. Nếu người còn nhớ con đường cũ, xin hãy quay về một lần. Ta không trách người nữa... chỉ sợ đến lúc ấy, ta đã chẳng còn nhận ra người."}
+  ],
+  "Nam":[
+   {mood:"MA QUÂN · TÀ MỊ",text:"Ngươi gọi ta là kẻ nghịch thiên? Được thôi. Nếu thiên mệnh đã định ta phải mất đi tất cả, vậy hôm nay ta sẽ tự tay viết lại mệnh số của mình."},
+   {mood:"HỘ PHÁP · TRUNG THÀNH",text:"Thuộc hạ có thể chết, nhưng tuyệt đối không để chủ thượng một mình đối diện vạn quân. Xin người lui về phía sau. Trận này, hãy để thuộc hạ mở đường."}
+  ]},
+ "Trinh thám · Cổ phong":{
+  "Nữ":[
+   {mood:"NỮ BỘ KHOÁI · SẮC SẢO",text:"Đại nhân, vết bùn trên giày hắn không khớp với con đường trước phủ. Hắn nói chưa từng rời khỏi phòng, vậy tại sao trên tay áo lại có mùi khói từ lò hương ở nhà kho? Kẻ nói dối thường quên mất những chi tiết nhỏ."},
+   {mood:"BÍ ẨN · THÌ THẦM",text:"Đừng chạm vào chén trà. Trong phòng này có mùi hạnh nhân rất nhạt, nhưng người hầu vừa nói chủ nhân không dùng loại hương ấy. Có kẻ đã thay đổi vật chứng trước khi chúng ta đến."}
+  ],
+  "Nam":[
+   {mood:"ĐẠI LÝ TỰ · NGHIÊM MINH",text:"Vật chứng đã đủ, lời khai cũng đã đối chiếu. Ngươi có thể tiếp tục im lặng, nhưng sự thật sẽ không vì thế mà biến mất. Truyền lệnh, niêm phong phủ đệ, không để bất kỳ ai rời khỏi đây."},
+   {mood:"MƯU SĨ · ĐIỀM TĨNH",text:"Một lời khai có thể giả, hai lời khai có thể thông đồng, nhưng dấu chân ngoài cửa thì không biết nói dối. Hãy kiểm tra lại sân sau. Ta tin hung thủ vẫn chưa kịp xóa sạch mọi dấu vết."}
+  ]},
+ "Ngược tâm · Bi kịch":{
+  "Nữ":[
+   {mood:"BI KỊCH · TAN VỠ",text:"Ta đã đợi chàng qua hết mùa đông, rồi lại đợi đến khi hoa xuân tàn. Người ta nói chàng sẽ trở về, ta cũng tin như vậy. Nhưng hôm nay ta mới hiểu, có những lời hẹn vốn chỉ dành cho một người ghi nhớ."},
+   {mood:"CHIA LY · KÌM NƯỚC MẮT",text:"Đừng nói lời xin lỗi nữa. Ta sợ nhất không phải là chàng rời đi, mà là chàng cứ dịu dàng như chưa từng làm ta đau. Nếu đã không thể cùng nhau đi hết đoạn đường, xin hãy để ta giữ lại chút tự trọng cuối cùng."}
+  ],
+  "Nam":[
+   {mood:"BI KỊCH · TUYỆT VỌNG",text:"Ta đã tìm được thuốc giải, đã vượt qua ngàn dặm đường, nhưng cuối cùng vẫn đến muộn. Nàng từng bảo chỉ cần ta trở về là đủ... vậy mà lần này, ta trở về rồi, nàng lại không còn ở đó nữa."},
+   {mood:"TỪ BIỆT · NGHẸN NGÀO",text:"Nếu có kiếp sau, ta không mong nàng nhớ đến ta. Chỉ mong khi gặp lại, nàng có thể sống một đời bình an, không phải vì bất kỳ ai mà rơi nước mắt. Còn món nợ này, cứ để ta mang theo."}
+  ]}
+};
 let activePractice=null,mediaStream=null,mediaRecorder=null,recordedChunks=[],practiceStarted=0,practiceElapsed=0,practicePlaybackUrl=null,voiceTranscript='',practiceIsRecording=false,emotionLevels=[],emotionTimer=null,emotionAnalyser=null,emotionAudioContext=null;
-function updatePracticeOptions(){const gender=$('practiceGender').value,list=practiceScripts[gender];$('practiceScript').innerHTML=list.map((x,i)=>'<option value="'+i+'">'+(i+1)+'. '+x.mood+'</option>').join('');showPracticeScript()}
-function showPracticeScript(){const x=practiceScripts[$('practiceGender').value][Number($('practiceScript').value)||0];if(!x)return;activePractice=x;$('practiceMood').textContent=x.mood;$('practiceText').textContent=x.text}
-$('practiceGender').onchange=updatePracticeOptions;$('practiceScript').onchange=showPracticeScript;
+function updatePracticeOptions(){
+ const gender=$('practiceGender').value,genre=$('practiceGenre').value;
+ const list=genre==='Tất cả'?practiceScripts[gender]:novelPractice[genre][gender];
+ $('practiceScript').innerHTML=list.map((x,i)=>'<option value="'+i+'">'+(i+1)+'. '+x.mood+'</option>').join('');
+ showPracticeScript();
+}
+function showPracticeScript(){
+ const gender=$('practiceGender').value,genre=$('practiceGenre').value;
+ const list=genre==='Tất cả'?practiceScripts[gender]:novelPractice[genre][gender];
+ const x=list[Number($('practiceScript').value)||0];if(!x)return;
+ activePractice=x;$('practiceMood').textContent=x.mood;$('practiceText').textContent=x.text;
+}
+$('practiceGender').onchange=updatePracticeOptions;$('practiceGenre').onchange=updatePracticeOptions;$('practiceScript').onchange=showPracticeScript;
 $('newScript').onclick=()=>{const s=$('practiceScript');s.selectedIndex=(s.selectedIndex+1)%s.options.length;showPracticeScript()};
 $('copyScript').onclick=()=>navigator.clipboard?.writeText(activePractice.text).then(()=>$('practiceStatus').textContent='Đã sao chép thoại mẫu.').catch(()=>$('practiceStatus').textContent='Không sao chép được trên trình duyệt này.');
 function normalizeVoice(t){return String(t||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
