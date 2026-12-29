@@ -412,7 +412,7 @@ async function loadSuggestionAdmin(){
  document.querySelectorAll('[data-suggest-read]').forEach(b=>b.onclick=async()=>{await call('updateSuggestion',{id:b.dataset.suggestRead,status:'read'});await loadSuggestionAdmin()});
  document.querySelectorAll('[data-suggest-done]').forEach(b=>b.onclick=async()=>{await call('updateSuggestion',{id:b.dataset.suggestDone,status:'resolved'});await loadSuggestionAdmin()});
 }
-$('postAnnouncement').onclick=async()=>{try{await call('saveAnnouncement',{title:$('annTitle').value,content:$('annBody').value,pinned:$('annPinned').checked});$('annTitle').value='';$('annBody').value='';await loadCommunity();alert('Đã đăng thông báo.')}catch(e){alert(e.message)}};
+$('postAnnouncement').onclick=async()=>{try{const r=await call('saveAnnouncement',{title:$('annTitle').value,content:$('annBody').value,pinned:$('annPinned').checked});$('annTitle').value='';$('annBody').value='';await loadCommunity();alert(r.pushConfigured?'Đã đăng và gửi thông báo đến '+r.pushSent+' thiết bị.':'Đã đăng thông báo. Cần cấu hình VAPID trong Supabase Secrets để gửi thông báo đẩy.')}catch(e){alert(e.message)}};
 $('postEvent').onclick=async()=>{try{await call('saveEvent',{title:$('eventTitle').value,details:$('eventDetails').value,eventAt:new Date($('eventAt').value).toISOString()});await loadCommunity();alert('Đã thêm lịch hoạt động.')}catch(e){alert(e.message)}};
 
 $('postProject').onclick=async()=>{try{await call('saveProject',{title:$('projectTitle').value,description:$('projectDesc').value,projectUrl:$('projectUrl').value,status:$('projectStatus').value});await loadCommunity();alert('Đã thêm dự án.')}catch(e){alert(e.message)}};
